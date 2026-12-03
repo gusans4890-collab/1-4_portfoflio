@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ead2a0"/>
+      <stop offset="1" stop-color="#c4a374"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0d0c0a"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#c4a374" stroke-opacity=".35"/>
+  <g fill="url(#brass)" stroke="#d9bc89">
+    <!-- A high-contrast serif M: thin left stem and right diagonal, heavy left diagonal and right stem. -->
+    <path d="M16.6 15.5h1.8v31h-1.8z" stroke="none"/>
+    <path d="M15.6 15.5h6.2l12 29.2-2.4 2.3z" stroke="none"/>
+    <path d="M31.6 46.4l15-30.9 1.7.8-15 30.9z" stroke="none"/>
+    <path d="M43.6 15.5h6.4v31h-6.4z" stroke="none"/>
+    <path d="M11.5 15.5h11M41 15.5h12.5M11.5 46.5h11M39.5 46.5h15" stroke-width="1.6" fill="none"/>
+    <path d="M26 53h12" stroke-width="1.3" fill="none"/>
+  </g>
+</svg>

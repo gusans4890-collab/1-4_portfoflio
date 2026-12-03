@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>MUSE 전시관 — 장현문 개인 디자인전</title>
+        <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+        <link rel="apple-touch-icon" href="assets/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+KR:wght@300;400;500&display=swap" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="portfolio.css" />
+        <link rel="stylesheet" href="room.css" />
+        <link rel="stylesheet" href="darkroom.css" />
+        <link rel="stylesheet" href="museum-2026.css" />
+        <link rel="stylesheet" href="tour360.css" />
+        <script>if (new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("embedded-gallery");</script>
+    </head>
+    <body>
+        <header class="mast">
+            <a class="wordmark" href="index.html">Hyunmun Jang</a>
+            <nav>
+                <a href="index.html#projects">작업</a><a href="#experience">개인전</a
+                ><a href="index.html#about">소개</a>
+            </nav>
+        </header>
+        <main id="top">
+            <section class="type-reel" aria-labelledby="typeReelTitle" hidden>
+                <div class="type-reel-inner">
+                    <p>HYUNMUN JANG / VISUAL PORTFOLIO</p>
+                    <h2 id="typeReelTitle" class="sr-only">Design in motion</h2>
+                    <div class="type-video-mask" aria-hidden="true">
+                        <video muted loop playsinline preload="metadata" poster="media/team.jpg">
+                            <source src="media/team.mp4" type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="reel-preview">
+                        <video
+                            muted
+                            loop
+                            playsinline
+                            preload="none"
+                            poster="media/team.jpg"
+                            aria-label="대표 영상 미리보기"
+                        >
+                            <source src="media/team.mp4" type="video/mp4" />
+                        </video>
+                        <div>
+                            <span>SELECTED MOTION</span><strong id="reelWorkName">팀 프로젝트</strong
+                            ><button id="reelOpen" type="button">영상 크게 보기</button>
+                        </div>
+                    </div>
+                    <div class="type-reel-bottom">
+                        <div class="reel-controls">
+                            <button id="reelPrev" type="button" aria-label="이전 영상">‹</button
+                            ><span id="reelCount" aria-live="polite">01 / 03</span
+                            ><button id="reelNext" type="button" aria-label="다음 영상">›</button>
+                        </div>
+                        <span id="reelCaption">Design in motion</span><a href="#categories">작품 살펴보기</a>
+                    </div>
+                </div>
+            </section>
+            <section class="lead" aria-label="장현문 포트폴리오" hidden>
+                <div class="lead-visual" aria-hidden="true">
+                    <video autoplay muted loop playsinline poster="media/team.jpg">
+                        <source src="media/team.mp4" type="video/mp4" />
+                    </video>
+                </div>
+                <div class="lead-shade" aria-hidden="true"></div>
+                <div class="lead-copy">
+                    <p class="kicker">JANG HYUNMUN &nbsp; / &nbsp; PORTFOLIO</p>
+                    <h1>Web <em>&amp;</em><br />Visual<br /><i>Design.</i></h1>
+                    <p class="intro-text">장현문의 웹사이트, 그래픽 디자인,<br />모션 프로젝트를 소개합니다.</p>
+                    <a class="text-link" href="#categories">포트폴리오 살펴보기</a>
+                </div>
+                <span class="lead-scroll" aria-hidden="true">Scroll</span>
+                <div class="feature">
+                    <div class="feature-frame">
+                        <a id="featureLink" href="#web"
+                            ><img
+                                id="featureImage"
+                                src="assets/sites/1-2_Marshall.jpg"
+                                alt="Marshall 헤드폰 프로젝트"
+                            />
+                            <div class="feature-caption">
+                                <small id="featureKind">브랜드 웹 디자인</small>
+                                <h2 id="featureTitle">Marshall</h2>
+                            </div></a
+                        >
+                    </div>
+                    <div class="feature-bar">
+                        <span>Selected work</span><span id="featureNumber" aria-live="polite">01 / 03</span
+                        ><button id="featurePrev" aria-label="이전 대표작">‹</button
+                        ><button id="featureNext" aria-label="다음 대표작">›</button>
+                    </div>
+                </div>
+            </section>
+            <section class="portfolio-intro" aria-labelledby="introHeading" hidden>
+                <div class="intro-art">
+                    <img src="assets/banner1.jpg" alt="네이버페이 단말기 배너 디자인" /><img
+                        src="assets/banner2.jpg"
+                        alt="네이버페이 적립 배너 디자인"
+                    /><img src="assets/banner3.jpg" alt="네이버 멤버십 배너 디자인" />
+                </div>
+                <div class="intro-main">
+                    <p>HYUNMUN JANG / PORTFOLIO</p>
+                    <h1 id="introHeading">작업으로 보여주는<br />디자인의 여러 장면.</h1>
+                    <div>네이버 배너 디자인부터 웹사이트, 영상까지 직접 만든 작업을 소개합니다.</div>
+                </div>
+                <div class="intro-fields" aria-label="분야별 작품">
+                    <a href="#categories" data-intro-category="web"><span>Web</span><small>웹사이트</small></a
+                    ><a href="#categories" data-intro-category="graphic"><span>Graphic</span><small>그래픽</small></a
+                    ><a href="#categories" data-intro-category="motion"><span>Motion</span><small>영상</small></a>
+                </div>
+            </section>
+            <section id="categories" class="category-explorer" aria-label="작품 카테고리" hidden>
+                <div class="category-head">
+                    <p>PORTFOLIO / JANG HYUNMUN</p>
+                    <h2>Explore <em>the work.</em></h2>
+                    <p>분야를 선택하고 작품을 둘러보세요.</p>
+                </div>
+                <div class="category-tabs" role="tablist" aria-label="작품 분야">
+                    <button role="tab" aria-selected="false" data-category="web">WEB <span>웹사이트</span></button>
+                    <button role="tab" aria-selected="true" data-category="graphic">GRAPHIC <span>그래픽</span></button>
+                    <button role="tab" aria-selected="false" data-category="motion">MOTION <span>영상</span></button>
+                </div>
+                <div class="category-stage" role="tabpanel" aria-live="polite" hidden>
+                    <div class="category-surface">
+                        <img id="categoryImage" alt="" />
+                        <div class="category-shade"></div>
+                        <div class="category-work-info">
+                            <p id="categoryMeta"></p>
+                            <h3 id="categoryTitle"></h3>
+                            <a id="categoryOpen" href="#web">작품 보기</a>
+                        </div>
+                    </div>
+                    <div id="categoryList" class="category-list" aria-label="작품 목록"></div>
+                    <div class="category-bottom">
+                        <p id="categoryCount"></p>
+                        <div class="category-controls">
+                            <button id="categoryPrev" aria-label="이전 작품">←</button
+                            ><button id="categoryNext" aria-label="다음 작품">→</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-introduction" aria-live="polite">
+                    <p id="categoryEyebrow">FEATURED GRAPHIC</p>
+                    <h3 id="categorySummary">Naver Pay<br />Design Series</h3>
+                    <p id="categoryDescription">
+                        네이버페이의 혜택을 주제로 제작한 세 가지 배너 디자인입니다. 각 배너를 선택하면 원본을 자세히 볼
+                        수 있습니다.
+                    </p>
+                </div>
+                <div id="worksGrid" class="works-grid"></div>
+                <button id="moreWorks" class="more-works" type="button">작품 더 보기</button>
+            </section>
+            <section class="narrative" aria-label="대표 프로젝트 소개" hidden>
+                <div class="narrative-sticky">
+                    <div class="narrative-media">
+                        <img class="story-image is-active" src="assets/sites/1-2_Marshall.jpg" alt="" />
+                        <img class="story-image" src="media/lamborghini.jpg" alt="" />
+                        <img class="story-image" src="media/musinsa.jpg" alt="" />
+                    </div>
+                    <div class="story-shade"></div>
+                    <div class="story-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <div class="story-progress" aria-hidden="true"><span></span></div>
+                    <div class="story-copy">
+                        <p class="story-label">SELECTED WORKS <span id="storyCount">01 / 03</span></p>
+                        <div class="story-heading"><h2 id="storyTitle">Marshall</h2></div>
+                        <p id="storyDescription">브랜드의 분위기를 웹 경험으로 풀어낸 프로젝트</p>
+                        <a id="storyLink" href="#web">프로젝트 보기</a>
+                    </div>
+                    <div class="story-rail" aria-label="대표 프로젝트 선택">
+                        <button class="story-dot active" aria-label="Marshall 보기" aria-pressed="true"></button>
+                        <button class="story-dot" aria-label="Lamborghini 보기" aria-pressed="false"></button>
+                        <button class="story-dot" aria-label="MUSINSA 보기" aria-pressed="false"></button>
+                    </div>
+                    <span class="story-scroll">SCROLL TO EXPLORE</span>
+                </div>
+            </section>
+            <section class="project-gallery" aria-label="웹 프로젝트 갤러리" hidden>
+                <div class="gallery-heading">
+                    <p class="gallery-eyebrow">WEB PROJECTS</p>
+                    <h2>Selected <em>websites.</em></h2>
+                    <p>웹사이트를 선택하면 실제 작업 화면과 배포 사이트를 볼 수 있습니다.</p>
+                </div>
+                <div class="gallery-track" tabindex="0" aria-label="좌우로 스크롤하여 프로젝트 탐색"></div>
+                <div class="gallery-controls">
+                    <span class="gallery-hint">드래그 또는 스크롤로 둘러보기</span>
+                    <div>
+                        <button class="gallery-prev" aria-label="이전 프로젝트">←</button
+                        ><button class="gallery-next" aria-label="다음 프로젝트">→</button>
+                    </div>
+                </div>
+            </section>
+            <section id="web" class="web-index" hidden>
+                <div class="section-head">
+                    <div>
+                        <p class="kicker">웹 프로젝트</p>
+                        <h2>Web <i>Index.</i></h2>
+                    </div>
+                    <a href="https://github.com/gusans4890-collab" target="_blank" rel="noopener">GitHub 프로필</a>
+                </div>
+                <div class="web-layout">
+                    <article class="live-preview">
+                        <div class="browser-frame">
+                            <div class="browser-top">
+                                <span aria-hidden="true">● ● ●</span><small id="hostName"></small>
+                            </div>
+                            <img id="siteImage" alt="" />
+                        </div>
+                        <h3 id="siteName"></h3>
+                        <p id="siteDesc"></p>
+                        <div class="out-links">
+                            <a id="visitSite" target="_blank" rel="noopener">사이트 열기</a
+                            ><a id="visitRepo" target="_blank" rel="noopener">소스코드</a>
+                        </div>
+                    </article>
+                    <div id="siteList" aria-label="웹사이트 프로젝트 선택"></div>
+                </div>
+            </section>
+            <section id="collection" hidden>
+                <div class="collection-title">
+                    <div>
+                        <p class="eyebrow">WORK INDEX</p>
+                        <h2>디자인 &amp; 모션</h2>
+                    </div>
+                    <span id="count"></span>
+                </div>
+                <div class="filters" aria-label="작품 분류"></div>
+                <div class="grid"></div>
+            </section>
+            <section id="experience">
+                <div class="foyer">
+                    <header class="folio-nav">
+                        <a class="folio-home studio-mark" href="index.html">MUSE.</a>
+                        <nav aria-label="주 메뉴"><a href="index.html#about">스튜디오</a><a href="index.html#projects">프로젝트</a><a href="#experience" aria-current="page">전시관</a></nav>
+                    </header>
+                    <div class="darkroom-cover">
+                        <img class="gallery-photo" src="assets/exhibition-interior.png" alt="" />
+                        <div class="cover-caption"><h1 class="gallery-title">Exhibition</h1><a class="cover-link" href="#museum">전시장 지도</a></div>
+                    </div>
+                </div>
+                <details id="exhibit" open>
+                    <summary>
+                        <span
+                            ><small>인터랙티브 전시</small><strong>MUSE. <i>Dark Room</i></strong></span
+                        ><span class="ex-action">전시 열기</span>
+                    </summary>
+                    <section id="entrance" aria-label="전시실 내부" hidden>
+                        <div class="interior-stage">
+                            <div class="interior-photo">
+                                <button class="projection" aria-label="벽면에 작품 상영하기">
+                                    <span class="projection-content"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="entrance-heading">
+                            <p class="edition">장현문 개인 디자인전</p>
+                            <h1>Dark <em>Room</em></h1>
+                        </div>
+                        <div class="screen-console">
+                            <div>
+                                <p class="edition" id="screenRoom">상영 작품</p>
+                                <h2 id="screenTitle"></h2>
+                            </div>
+                            <div class="screen-actions">
+                                <button id="screenPrev" aria-label="이전 상영 작품">‹</button
+                                ><button id="projectWork">벽면 상영</button
+                                ><button id="screenNext" aria-label="다음 상영 작품">›</button>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="museum">
+                        <div class="scene">
+                            <canvas
+                                id="gallery"
+                                tabindex="0"
+                                aria-label="입체 미술관. 바닥을 눌러 걷고 드래그해 시점을 조절합니다. 확대와 축소 버튼을 사용할 수 있습니다. 방향키로 이동하고 Enter로 가까운 작품을 엽니다."
+                            ></canvas>
+                        </div>
+                        <div class="atlas-title">
+                            <p class="eyebrow">MUSE Design Museum · 2026</p>
+                            <h2>Floor <i>Plan</i></h2>
+                            <p id="viewTitle">장현문 디자인 미술관</p>
+                        </div>
+                        <div class="room-controls">
+                            <button id="tour360" type="button">360° 투어</button>
+                            <button id="overview" type="button">처음 시점으로</button>
+                            <button id="zoomOut" type="button" aria-label="전시장 축소">−</button>
+                            <button id="zoomIn" type="button" aria-label="전시장 확대">+</button>
+                        </div>
+                        <button id="enterTour" class="enter-tour" type="button" aria-label="360° 투어로 입장하기">
+                            <span class="et-ring"><em>Enter</em><i></i><small>360° Tour</small></span>
+                        </button>
+                        <div class="walk-tools">
+                            <span id="walkHint"
+                                >바닥 클릭 · 이동　 좌우 드래그 · 회전　 상하 드래그 · 기울기</span
+                            ><button id="nearby">가까운 작품 보기</button>
+                        </div>
+                    </section>
+                </details>
+            </section>
+        </main>
+        <footer>
+            <strong>MUSE.</strong><span>Design by 장현문</span
+            ><a href="index.html#projects">프로젝트 보기</a>
+        </footer>
+        <dialog>
+            <div class="detail-top">
+                <span id="detail-room"></span><button id="close" aria-label="상세페이지 닫기">닫기 ×</button>
+            </div>
+            <div id="media"></div>
+            <div class="detail-info">
+                <h2 id="detail-name"></h2>
+                <p id="detail-source"></p>
+                <a id="original" target="_blank" rel="noopener">Drive 원본 열기</a>
+            </div>
+            <div class="detail-nav"><button id="prev">이전 작품</button><button id="next">다음 작품</button></div>
+            <nav class="detail-links" aria-label="관련 챕터"><a id="detailArchive" class="page-link" href="index.html#exhibition" target="_top">작품 아카이브로</a></nav>
+        </dialog>
+        <style>
+            #exhibit > summary {
+                display: none;
+            }
+            .return-portfolio {
+                position: fixed;
+                z-index: 100;
+                right: 18px;
+                bottom: 18px;
+                background: #f3f3ef;
+                color: #171717;
+                border: 1px solid #888;
+                padding: 10px 16px;
+                font: 14px system-ui;
+                text-decoration: none;
+            }
+        </style>
+        <script src="artwork-navigation.js"></script>
+        <script src="catalog.js"></script>
+        <script src="app.js"></script>
+        <script src="website-projects.js"></script>
+        <script src="museum.js"></script>
+        <script src="interior.js"></script>
+        <script src="portfolio.js"></script>
+        <script src="room.js"></script>
+        <script src="assets/vendor/three.min.js"></script>
+        <script src="tour360.js"></script>
+        <script>
+            // The big Enter button beside the map does what the old "360° 투어" button did.
+            document.querySelector("#enterTour").onclick = () => document.querySelector("#tour360").click();
+            if (location.hash === "#experience") {
+                document.querySelector("#exhibit").open = true;
+                requestAnimationFrame(() => document.querySelector("#experience").scrollIntoView());
+            }
+        </script>
+    </body>
+</html>

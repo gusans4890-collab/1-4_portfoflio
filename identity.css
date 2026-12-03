@@ -1,0 +1,38 @@
+.logo,
+.mast .wordmark,
+.author-signature {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    white-space: nowrap;
+}
+.logo .author-mark,
+.mast .wordmark .author-mark,
+.author-signature .author-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: #c8de8c;
+    color: #171817;
+    font:
+        italic 700 1.35rem/1 Georgia,
+        serif;
+    letter-spacing: -0.09em;
+}
+.logo .author-name,
+.mast .wordmark .author-name,
+.author-signature .author-name {
+    color: inherit;
+    font:
+        650 1.05rem/1.3 system-ui,
+        sans-serif;
+    letter-spacing: -0.045em;
+}
+.tabs button[aria-selected="true"] {
+    box-shadow: inset 0 -3px #c8de8c;
+}
+.statement-links a:hover {
+    color: #c8de8c;
+}

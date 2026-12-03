@@ -24,10 +24,30 @@ const width = 8,
     labels = [];
 const galleryFinishes = {
     // Travertine and plaster for the paper/web rooms, smoked stone for the screening rooms.
-    paper: { wall: ["#d6cfc2", "#f0ebe1", "#d9d2c5"], floor: ["#b3a893", "#d2c8b4", "#a59a86"], ink: "#2b2620", light: true },
-    web: { wall: ["#d2cdc4", "#ebe7df", "#d4cfc6"], floor: ["#a8a092", "#c7bfb0", "#9b9385"], ink: "#2b2620", light: true },
-    cinema: { wall: ["#221f1c", "#33302b", "#201e1b"], floor: ["#1d1b18", "#38332c", "#1a1815"], ink: "#ece6da", light: false },
-    media: { wall: ["#26221e", "#38332c", "#24201c"], floor: ["#201d19", "#3b352d", "#1d1a17"], ink: "#ece6da", light: false },
+    paper: {
+        wall: ["#d6cfc2", "#f0ebe1", "#d9d2c5"],
+        floor: ["#b3a893", "#d2c8b4", "#a59a86"],
+        ink: "#2b2620",
+        light: true,
+    },
+    web: {
+        wall: ["#d2cdc4", "#ebe7df", "#d4cfc6"],
+        floor: ["#a8a092", "#c7bfb0", "#9b9385"],
+        ink: "#2b2620",
+        light: true,
+    },
+    cinema: {
+        wall: ["#221f1c", "#33302b", "#201e1b"],
+        floor: ["#1d1b18", "#38332c", "#1a1815"],
+        ink: "#ece6da",
+        light: false,
+    },
+    media: {
+        wall: ["#26221e", "#38332c", "#24201c"],
+        floor: ["#201d19", "#3b352d", "#1d1a17"],
+        ink: "#ece6da",
+        light: false,
+    },
 };
 const BRASS = "#b8976a";
 function galleryFinish(hall) {
@@ -158,7 +178,7 @@ function hallHeight(hall) {
     if (quietMap.matches) return 0;
     // Keep neighboring rims level in the two axis-aligned views.
     const fromAxis = Math.min(angle, Math.PI / 2 - angle);
-    const t = Math.min(1, fromAxis / (4 * Math.PI / 180));
+    const t = Math.min(1, fromAxis / ((4 * Math.PI) / 180));
     return (hall?.hoverLevel || 0) * 0.16 * t * t * (3 - 2 * t);
 }
 function drawAtHall(hall, drawPart) {
@@ -251,7 +271,7 @@ function wall(h, back) {
     pen.fillRect(0, 0, length, H);
     const light = pen.createLinearGradient(0, H, 0, 0);
     light.addColorStop(0, "#fff9e355");
-    light.addColorStop(.32, "#fff8e81c");
+    light.addColorStop(0.32, "#fff8e81c");
     light.addColorStop(1, "#1717132b");
     pen.fillStyle = light;
     pen.fillRect(0, 0, length, H);
@@ -277,10 +297,28 @@ function wall(h, back) {
     const w = back ? width : thickness;
     const d = back ? thickness : depth;
     const capStart = !back && joined ? thickness : 0;
-    face([[x, y + capStart, H], [x + w, y + capStart, H], [x + w, y + d, H], [x, y + d, H]], "#8a7150");
-    const endX = x + w, endY = y + d;
-    const edgeX = back ? endX : x, edgeY = back ? y : endY;
-    face([[edgeX, edgeY, 0], [endX, endY, 0], [endX, endY, H], [edgeX, edgeY, H]], "#1a1815");
+    face(
+        [
+            [x, y + capStart, H],
+            [x + w, y + capStart, H],
+            [x + w, y + d, H],
+            [x, y + d, H],
+        ],
+        "#8a7150",
+    );
+    const endX = x + w,
+        endY = y + d;
+    const edgeX = back ? endX : x,
+        edgeY = back ? y : endY;
+    face(
+        [
+            [edgeX, edgeY, 0],
+            [endX, endY, 0],
+            [endX, endY, H],
+            [edgeX, edgeY, H],
+        ],
+        "#1a1815",
+    );
     if (back) return;
     const foot = view(x + 0.14, y + depth - 0.1, 0.12);
     const top = view(x + 0.14, y + depth - 0.1, H - 0.12);
@@ -297,8 +335,7 @@ function wall(h, back) {
 }
 function screen(s) {
     const { back, x, y, z, w, h, work } = s;
-    if (s.freestanding)
-        box(x - w / 2 - 0.05, y - 0.1, 0, w + 0.1, 0.08, z + h + 0.05, "#8a7150", "#15130f", "#100f0c");
+    if (s.freestanding) box(x - w / 2 - 0.05, y - 0.1, 0, w + 0.1, 0.08, z + h + 0.05, "#8a7150", "#15130f", "#100f0c");
     const corners = [
         [-0.5, 1],
         [0.5, 1],
@@ -323,7 +360,7 @@ function screen(s) {
     strip.addColorStop(0.52, "#f4d4a36b");
     strip.addColorStop(1, "#f4d4a300");
     pen.fillStyle = strip;
-    pen.fillRect(0.10, 1, 0.80, 0.038);
+    pen.fillRect(0.1, 1, 0.8, 0.038);
     pen.fillStyle = "#262521";
     pen.fillRect(0, 0, 1, 1);
     if (image) {
@@ -532,9 +569,9 @@ function draw() {
         canvas.height = Math.round(ch * dpr);
     }
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const background = pen.createRadialGradient(cw * .54, ch * .48, 0, cw * .54, ch * .48, Math.max(cw, ch) * .72);
+    const background = pen.createRadialGradient(cw * 0.54, ch * 0.48, 0, cw * 0.54, ch * 0.48, Math.max(cw, ch) * 0.72);
     background.addColorStop(0, "#221f1b");
-    background.addColorStop(.55, "#13120f");
+    background.addColorStop(0.55, "#13120f");
     background.addColorStop(1, "#0b0a08");
     pen.fillStyle = background;
     pen.fillRect(0, 0, cw, ch);
@@ -820,7 +857,8 @@ if (document.documentElement.classList.contains("embedded-gallery")) {
     const lock = document.createElement("div");
     lock.className = "museum-lock";
     lock.setAttribute("aria-live", "polite");
-    lock.innerHTML = '<span class="museum-lock-dot" aria-hidden="true"></span><span class="museum-lock-text">전시실 관람 중 · 지도로 돌아가면 페이지 스크롤이 풀려요</span>';
+    lock.innerHTML =
+        '<span class="museum-lock-dot" aria-hidden="true"></span><span class="museum-lock-text">전시실 관람 중 · 지도로 돌아가면 페이지 스크롤이 풀려요</span>';
     document.body.append(lock);
     const viewing = () => document.body.classList.contains("in-room") || dialog.open;
     function setEngaged(on) {

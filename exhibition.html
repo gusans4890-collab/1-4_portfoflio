@@ -8,15 +8,24 @@
         <link rel="apple-touch-icon" href="assets/favicon.svg" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+KR:wght@300;400;500&display=swap" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+KR:wght@300;400;500&display=swap"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+        />
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="portfolio.css" />
         <link rel="stylesheet" href="room.css" />
         <link rel="stylesheet" href="darkroom.css" />
         <link rel="stylesheet" href="museum-2026.css" />
         <link rel="stylesheet" href="tour360.css" />
-        <script>if (new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("embedded-gallery");</script>
+        <script>
+            if (new URLSearchParams(location.search).has("embedded"))
+                document.documentElement.classList.add("embedded-gallery");
+        </script>
     </head>
     <body>
         <header class="mast">
@@ -236,11 +245,17 @@
                 <div class="foyer">
                     <header class="folio-nav">
                         <a class="folio-home studio-mark" href="index.html">MUSE.</a>
-                        <nav aria-label="주 메뉴"><a href="index.html#about">스튜디오</a><a href="index.html#projects">프로젝트</a><a href="#experience" aria-current="page">전시관</a></nav>
+                        <nav aria-label="주 메뉴">
+                            <a href="index.html#about">스튜디오</a><a href="index.html#projects">프로젝트</a
+                            ><a href="#experience" aria-current="page">전시관</a>
+                        </nav>
                     </header>
                     <div class="darkroom-cover">
                         <img class="gallery-photo" src="assets/exhibition-interior.png" alt="" />
-                        <div class="cover-caption"><h1 class="gallery-title">Exhibition</h1><a class="cover-link" href="#museum">전시장 지도</a></div>
+                        <div class="cover-caption">
+                            <h1 class="gallery-title">Exhibition</h1>
+                            <a class="cover-link" href="#museum">전시장 지도</a>
+                        </div>
                     </div>
                 </div>
                 <details id="exhibit" open>
@@ -296,8 +311,7 @@
                             <span class="et-ring"><em>Enter</em><i></i><small>360° Tour</small></span>
                         </button>
                         <div class="walk-tools">
-                            <span id="walkHint"
-                                >바닥 클릭 · 이동　 좌우 드래그 · 회전　 상하 드래그 · 기울기</span
+                            <span id="walkHint">바닥 클릭 · 이동　 좌우 드래그 · 회전　 상하 드래그 · 기울기</span
                             ><button id="nearby">가까운 작품 보기</button>
                         </div>
                     </section>
@@ -305,8 +319,7 @@
             </section>
         </main>
         <footer>
-            <strong>MUSE.</strong><span>Design by 장현문</span
-            ><a href="index.html#projects">프로젝트 보기</a>
+            <strong>MUSE.</strong><span>Design by 장현문</span><a href="index.html#projects">프로젝트 보기</a>
         </footer>
         <dialog>
             <div class="detail-top">
@@ -319,7 +332,9 @@
                 <a id="original" target="_blank" rel="noopener">Drive 원본 열기</a>
             </div>
             <div class="detail-nav"><button id="prev">이전 작품</button><button id="next">다음 작품</button></div>
-            <nav class="detail-links" aria-label="관련 챕터"><a id="detailArchive" class="page-link" href="index.html#exhibition" target="_top">작품 아카이브로</a></nav>
+            <nav class="detail-links" aria-label="관련 챕터">
+                <a id="detailArchive" class="page-link" href="index.html#exhibition" target="_top">작품 아카이브로</a>
+            </nav>
         </dialog>
         <style>
             #exhibit > summary {

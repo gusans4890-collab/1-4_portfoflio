@@ -45,8 +45,14 @@ function stopRoomPreview() {
     roomPreview = null;
 }
 function startRoomPreview(button) {
-    if (dialog.open || roomView.hidden || document.hidden || button.dataset.type !== "video" ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+        dialog.open ||
+        roomView.hidden ||
+        document.hidden ||
+        button.dataset.type !== "video" ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+        return;
     if (roomPreview?.button === button) return;
     stopRoomPreview();
     const image = button.querySelector("img"),
@@ -285,7 +291,13 @@ function enterHall(hall, fromDoor = false, restore = false) {
         label.append(document.createTextNode(work.name));
         const detail = document.createElement("small");
         detail.textContent =
-            work.slug === "site-1-2_Marshall" ? "상세 보기" : work.kind === "website" ? "사이트 열기" : work.kind === "video" ? "영상 보기" : "작품 보기";
+            work.slug === "site-1-2_Marshall"
+                ? "상세 보기"
+                : work.kind === "website"
+                  ? "사이트 열기"
+                  : work.kind === "video"
+                    ? "영상 보기"
+                    : "작품 보기";
         label.append(detail);
         button.append(frame, label);
         if (work.slug === "event") attachEventSlideshow(button, frame.querySelector("img"));
@@ -351,7 +363,7 @@ function changeHall(direction) {
 previousHall.onclick = () => changeHall(-1);
 nextHall.onclick = () => changeHall(1);
 function restoreRoomRoute() {
-    const hall = halls.find(item => location.hash === "#room/" + galleryFinish(item));
+    const hall = halls.find((item) => location.hash === "#room/" + galleryFinish(item));
     if (hall && hall !== roomHall) enterHall(hall, history.state?.fromDoor ?? true, true);
     else if (!hall && roomHall && !location.hash.startsWith("#work/")) exitHall();
 }

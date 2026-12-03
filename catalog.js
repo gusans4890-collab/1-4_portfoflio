@@ -278,10 +278,14 @@ const works = [
 
 function chapterDestination(room) {
     switch (room) {
-        case "웹": return { chapter: "web", hall: "web", label: "Web", roomLabel: "웹 전시실" };
-        case "모션": return { chapter: "motion", hall: "cinema", label: "Motion", roomLabel: "모션 전시실" };
-        case "미디어": return { chapter: "motion", hall: "media", label: "Motion", roomLabel: "숏폼 전시실" };
-        default: return { chapter: "graphic", hall: "paper", label: "Graphic", roomLabel: "그래픽 전시실" };
+        case "웹":
+            return { chapter: "web", hall: "web", label: "Web", roomLabel: "웹 전시실" };
+        case "모션":
+            return { chapter: "motion", hall: "cinema", label: "Motion", roomLabel: "모션 전시실" };
+        case "미디어":
+            return { chapter: "motion", hall: "media", label: "Motion", roomLabel: "숏폼 전시실" };
+        default:
+            return { chapter: "graphic", hall: "paper", label: "Graphic", roomLabel: "그래픽 전시실" };
     }
 }
 

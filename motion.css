@@ -2,122 +2,331 @@
    마스크 리빌, 커스텀 포인터, 마그네틱 버튼)를 기존 레이아웃 위에 얹습니다.
    html.has-motion 이 붙었을 때만 동작하고, 동작 줄이기 설정에서는 꺼집니다. */
 
-html.lenis, html.lenis body { height: auto; }
-html.lenis { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: clip; }
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+html.lenis {
+    scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+    overflow: clip;
+}
 
 /* ---------- 헤더: 스크롤 내리면 숨고, 올리면 나타남 ---------- */
 html.has-motion .folio-nav {
     position: sticky;
     top: 0;
     z-index: 60;
-    transition: transform .55s cubic-bezier(.2,.7,.1,1), background-color .3s, box-shadow .3s;
+    transition:
+        transform 0.55s cubic-bezier(0.2, 0.7, 0.1, 1),
+        background-color 0.3s,
+        box-shadow 0.3s;
 }
-html.has-motion .folio-nav.is-hidden { transform: translateY(-101%); }
+html.has-motion .folio-nav.is-hidden {
+    transform: translateY(-101%);
+}
 html.has-motion .folio-nav.is-floating {
     background: color-mix(in srgb, var(--print-white) 86%, transparent);
     backdrop-filter: blur(12px) saturate(1.2);
     -webkit-backdrop-filter: blur(12px) saturate(1.2);
 }
-html.has-motion .folio-nav nav a { position: relative; text-decoration: none; }
+html.has-motion .folio-nav nav a {
+    position: relative;
+    text-decoration: none;
+}
 html.has-motion .folio-nav nav a::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px;
-    background: currentColor; transform: scaleX(0); transform-origin: right;
-    transition: transform .45s cubic-bezier(.2,.7,.1,1);
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 html.has-motion .folio-nav nav a:hover::after,
-html.has-motion .folio-nav nav a.is-current::after { transform: scaleX(1); transform-origin: left; }
+html.has-motion .folio-nav nav a.is-current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
 
 /* ---------- 상단 진행 바 ---------- */
 .scroll-progress {
-    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70;
-    background: var(--safelight, #ab382e); transform-origin: left; transform: scaleX(0);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 70;
+    background: var(--safelight, #ab382e);
+    transform-origin: left;
+    transform: scaleX(0);
     pointer-events: none;
 }
 
 /* ---------- 구간 도트 ---------- */
 .scroll-dots {
-    position: fixed; right: clamp(12px, 1.6vw, 28px); top: 50%; z-index: 65;
-    display: flex; flex-direction: column; gap: 14px; transform: translateY(-50%);
-    mix-blend-mode: difference; color: #f2f0ea;
+    position: fixed;
+    right: clamp(12px, 1.6vw, 28px);
+    top: 50%;
+    z-index: 65;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: translateY(-50%);
+    mix-blend-mode: difference;
+    color: #f2f0ea;
 }
-.scroll-dots a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: inherit; text-decoration: none; }
-.scroll-dots span { width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; transition: transform .35s, background-color .35s; }
+.scroll-dots a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+.scroll-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    transition:
+        transform 0.35s,
+        background-color 0.35s;
+}
 .scroll-dots em {
-    font: 500 11px/1 Arial, "Malgun Gothic", sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase;
-    opacity: 0; transform: translateX(6px); transition: opacity .3s, transform .3s;
+    font:
+        500 11px/1 Arial,
+        "Malgun Gothic",
+        sans-serif;
+    font-style: normal;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+        opacity 0.3s,
+        transform 0.3s;
 }
-.scroll-dots a:hover em, .scroll-dots a:focus-visible em, .scroll-dots a.is-active em { opacity: 1; transform: none; }
-.scroll-dots a.is-active span { background: currentColor; transform: scale(1.35); }
-@media (max-width: 760px) { .scroll-dots { display: none; } }
+.scroll-dots a:hover em,
+.scroll-dots a:focus-visible em,
+.scroll-dots a.is-active em {
+    opacity: 1;
+    transform: none;
+}
+.scroll-dots a.is-active span {
+    background: currentColor;
+    transform: scale(1.35);
+}
+@media (max-width: 760px) {
+    .scroll-dots {
+        display: none;
+    }
+}
 
 /* ---------- 텍스트 마스크 리빌 ---------- */
-.mx-line { display: block; overflow: hidden; padding: 0 .14em .12em 0; margin: 0 -.14em -.12em 0; }
-.mx-line > .mx-inner { display: inline-block; will-change: transform; }
-.mx-word { display: inline-block; }
-.mx-char { display: inline-block; will-change: transform; }
-.mx-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.mx-line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.14em 0.12em 0;
+    margin: 0 -0.14em -0.12em 0;
+}
+.mx-line > .mx-inner {
+    display: inline-block;
+    will-change: transform;
+}
+.mx-word {
+    display: inline-block;
+}
+.mx-char {
+    display: inline-block;
+    will-change: transform;
+}
+.mx-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
 
 /* 스튜디오 문장: 스크롤에 따라 단어가 채워짐 (Marshall title fill) */
-html.has-motion .studio-profile p .mx-word { opacity: var(--o, .14); transition: opacity .12s linear; }
+html.has-motion .studio-profile p .mx-word {
+    opacity: var(--o, 0.14);
+    transition: opacity 0.12s linear;
+}
 
 /* ---------- 히어로 ---------- */
-html.has-motion .studio-reel .hero-video { will-change: transform; transform-origin: 50% 40%; }
-html.has-motion .studio-title { will-change: transform, opacity; }
+html.has-motion .studio-reel .hero-video {
+    will-change: transform;
+    transform-origin: 50% 40%;
+}
+html.has-motion .studio-title {
+    will-change: transform, opacity;
+}
 
 /* ---------- 작품 카드: clip 리빌 + 이미지 패럴랙스 ---------- */
-html.has-motion .work-grid .work { animation: none; }
-html.has-motion .work-image { position: relative; isolation: isolate; }
-html.has-motion .work-image > img { will-change: transform; transition: filter .5s ease; }
+html.has-motion .work-grid .work {
+    animation: none;
+}
+html.has-motion .work-image {
+    position: relative;
+    isolation: isolate;
+}
+html.has-motion .work-image > img {
+    will-change: transform;
+    transition: filter 0.5s ease;
+}
 html.has-motion .work-image::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
-    background: linear-gradient(0deg, #0000002e, transparent 45%); opacity: 0; transition: opacity .45s ease;
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(0deg, #0000002e, transparent 45%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
 }
 @media (hover: hover) {
-    html.has-motion .work:hover .work-image::after { opacity: 1; }
-    html.has-motion .work:hover .work-image > img { filter: saturate(1.08) contrast(1.03); }
+    html.has-motion .work:hover .work-image::after {
+        opacity: 1;
+    }
+    html.has-motion .work:hover .work-image > img {
+        filter: saturate(1.08) contrast(1.03);
+    }
 }
-html.has-motion .practice-list a { position: relative; border-top-color: transparent; }
+html.has-motion .practice-list a {
+    position: relative;
+    border-top-color: transparent;
+}
 html.has-motion .practice-list a::before {
-    content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: #cccdc6;
-    transform: scaleX(var(--line, 1)); transform-origin: left;
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: #cccdc6;
+    transform: scaleX(var(--line, 1));
+    transform-origin: left;
 }
-html.has-motion .practice-list a strong { transition: translate .5s cubic-bezier(.2,.7,.1,1), color .3s; }
+html.has-motion .practice-list a strong {
+    transition:
+        translate 0.5s cubic-bezier(0.2, 0.7, 0.1, 1),
+        color 0.3s;
+}
 @media (hover: hover) {
-    html.has-motion .practice-list a:hover strong { translate: 14px 0; color: var(--safelight); text-decoration: none; }
+    html.has-motion .practice-list a:hover strong {
+        translate: 14px 0;
+        color: var(--safelight);
+        text-decoration: none;
+    }
 }
 
 /* ---------- 전시관: 좁은 마스크가 열림 ---------- */
-html.has-motion #experience { will-change: clip-path; }
+html.has-motion #experience {
+    will-change: clip-path;
+}
 
 /* ---------- 커스텀 포인터 ---------- */
 .flow-pointer {
-    position: fixed; inset: 0; z-index: 90; pointer-events: none;
-    color: #f3eee4; mix-blend-mode: difference; opacity: 0; transition: opacity .25s;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    color: #f3eee4;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity 0.25s;
 }
-.flow-pointer.is-visible { opacity: 1; }
-.flow-pointer-dot { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; transition: opacity .2s; }
-.flow-pointer-trail { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.flow-pointer.is-visible {
+    opacity: 1;
+}
+.flow-pointer-dot {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    transition: opacity 0.2s;
+}
+.flow-pointer-trail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
 .flow-pointer-outline {
-    position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%;
-    border: 1px solid #f3eee480; transition: transform .35s cubic-bezier(.2,.7,.1,1), background-color .3s, border-color .3s;
+    position: absolute;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #f3eee480;
+    transition:
+        transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1),
+        background-color 0.3s,
+        border-color 0.3s;
 }
 .flow-pointer-label {
-    position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
-    font: 600 10px/1 Arial, sans-serif; letter-spacing: .12em; white-space: nowrap; opacity: 0; transition: opacity .2s;
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+    font:
+        600 10px/1 Arial,
+        sans-serif;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
 }
-.flow-pointer[data-mode="link"] .flow-pointer-outline { transform: scale(1.4); background: #f3eee414; border-color: #f3eee4a0; }
-.flow-pointer[data-mode="action"] .flow-pointer-outline { transform: scale(2.3); background: #f3eee4; border-color: #f3eee4; }
-.flow-pointer[data-mode="action"] .flow-pointer-label { opacity: 1; color: #000; }
-.flow-pointer[data-mode="action"] .flow-pointer-dot { opacity: 0; }
-.flow-pointer.is-pressed .flow-pointer-outline { transform: scale(.8); }
-.flow-pointer.is-pressed[data-mode="action"] .flow-pointer-outline { transform: scale(2); }
+.flow-pointer[data-mode="link"] .flow-pointer-outline {
+    transform: scale(1.4);
+    background: #f3eee414;
+    border-color: #f3eee4a0;
+}
+.flow-pointer[data-mode="action"] .flow-pointer-outline {
+    transform: scale(2.3);
+    background: #f3eee4;
+    border-color: #f3eee4;
+}
+.flow-pointer[data-mode="action"] .flow-pointer-label {
+    opacity: 1;
+    color: #000;
+}
+.flow-pointer[data-mode="action"] .flow-pointer-dot {
+    opacity: 0;
+}
+.flow-pointer.is-pressed .flow-pointer-outline {
+    transform: scale(0.8);
+}
+.flow-pointer.is-pressed[data-mode="action"] .flow-pointer-outline {
+    transform: scale(2);
+}
 html.has-pointer :is(main, .folio-nav, footer, .scroll-dots),
-html.has-pointer :is(main, .folio-nav, footer, .scroll-dots) :is(a, button) { cursor: none; }
-html.has-pointer iframe { cursor: auto; }
+html.has-pointer :is(main, .folio-nav, footer, .scroll-dots) :is(a, button) {
+    cursor: none;
+}
+html.has-pointer iframe {
+    cursor: auto;
+}
 
-.mx-magnetic { will-change: transform; }
+.mx-magnetic {
+    will-change: transform;
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .flow-pointer, .scroll-progress, .scroll-dots { display: none; }
+    .flow-pointer,
+    .scroll-progress,
+    .scroll-dots {
+        display: none;
+    }
 }

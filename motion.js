@@ -43,7 +43,10 @@
 
     function scrollToTarget(target) {
         if (lenis) lenis.scrollTo(target, { duration: 1.25, offset: 0 });
-        else (typeof target === "number" ? scrollTo({ top: target, behavior: "smooth" }) : target.scrollIntoView({ behavior: "smooth" }));
+        else
+            typeof target === "number"
+                ? scrollTo({ top: target, behavior: "smooth" })
+                : target.scrollIntoView({ behavior: "smooth" });
     }
 
     // 같은 페이지 앵커(#about, #projects, #top…)는 같은 스크롤 시계로 이동
@@ -135,7 +138,12 @@
 
         const scrub = { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 };
         gsap.to(video, { yPercent: 16, ease: "none", scrollTrigger: scrub });
-        gsap.to(title, { y: () => -innerHeight * 0.22, opacity: 0.1, ease: "none", scrollTrigger: { ...scrub, invalidateOnRefresh: true } });
+        gsap.to(title, {
+            y: () => -innerHeight * 0.22,
+            opacity: 0.1,
+            ease: "none",
+            scrollTrigger: { ...scrub, invalidateOnRefresh: true },
+        });
         gsap.to([$(".reel-caption", hero), $(".hero-controls", hero)], {
             opacity: 0,
             y: -20,
@@ -167,7 +175,9 @@
             scrub: true,
             onUpdate: ({ progress }) => {
                 const n = words.length;
-                words.forEach((w, i) => w.style.setProperty("--o", (0.14 + 0.86 * clamp(progress * (n + 2) - i)).toFixed(3)));
+                words.forEach((w, i) =>
+                    w.style.setProperty("--o", (0.14 + 0.86 * clamp(progress * (n + 2) - i)).toFixed(3)),
+                );
             },
         });
 
@@ -176,7 +186,14 @@
                 .fromTo(row, { "--line": 0 }, { "--line": 1, duration: 1.1, ease: "expo.out" }, i * 0.08)
                 .from(
                     $$("strong, span", row),
-                    { y: 24, opacity: 0, duration: 0.9, stagger: 0.08, ease: "power3.out", clearProps: "transform,translate,rotate,scale,opacity" },
+                    {
+                        y: 24,
+                        opacity: 0,
+                        duration: 0.9,
+                        stagger: 0.08,
+                        ease: "power3.out",
+                        clearProps: "transform,translate,rotate,scale,opacity",
+                    },
                     i * 0.08 + 0.1,
                 );
         });
@@ -196,11 +213,21 @@
             ease: "expo.out",
             scrollTrigger: { trigger: projects, start: "top 78%", once: true },
         });
-        gsap.fromTo(heading, { x: () => (desktop.matches ? -40 : 0) }, {
-            x: () => (desktop.matches ? 40 : 0),
-            ease: "none",
-            scrollTrigger: { trigger: projects, start: "top bottom", end: "top top", scrub: 0.6, invalidateOnRefresh: true },
-        });
+        gsap.fromTo(
+            heading,
+            { x: () => (desktop.matches ? -40 : 0) },
+            {
+                x: () => (desktop.matches ? 40 : 0),
+                ease: "none",
+                scrollTrigger: {
+                    trigger: projects,
+                    start: "top bottom",
+                    end: "top top",
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                },
+            },
+        );
         gsap.from($(".archive-layout aside", projects), {
             y: 20,
             opacity: 0,
@@ -229,19 +256,32 @@
                 clearProps: "clipPath,transform",
             });
         // 이미 지나친 카드(해시로 진입, 빠른 스크롤)도 반드시 보이도록 onLeave에서도 공개
-        workTriggers.push(...ScrollTrigger.batch(cards, { start: "top 94%", once: true, onEnter: reveal, onLeave: reveal }));
+        workTriggers.push(
+            ...ScrollTrigger.batch(cards, { start: "top 94%", once: true, onEnter: reveal, onLeave: reveal }),
+        );
         cards.forEach((card) => {
             const img = $(".work-image > img", card);
             if (!img) return;
             const tween = gsap.fromTo(
                 img,
                 { scale: 1.12, yPercent: -3 },
-                { scale: 1, yPercent: 3, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.6 } },
+                {
+                    scale: 1,
+                    yPercent: 3,
+                    ease: "none",
+                    scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.6 },
+                },
             );
             workTriggers.push(tween.scrollTrigger);
         });
         $$(".archive-subgroup", grid).forEach((h) => {
-            const t = gsap.from(h, { x: -24, opacity: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: h, start: "top 92%", once: true } });
+            const t = gsap.from(h, {
+                x: -24,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power3.out",
+                scrollTrigger: { trigger: h, start: "top 92%", once: true },
+            });
             workTriggers.push(t.scrollTrigger);
         });
         bindMagnetic();

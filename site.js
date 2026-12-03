@@ -66,10 +66,13 @@
     }
     $("#previous").onclick = () => showScene(sceneIndex - 1);
     $("#next").onclick = () => showScene(sceneIndex + 1);
-    new IntersectionObserver(([en]) => {
-        screenVisible = en.isIntersecting;
-        syncReel();
-    }, { threshold: 0.25 }).observe($(".screen"));
+    new IntersectionObserver(
+        ([en]) => {
+            screenVisible = en.isIntersecting;
+            syncReel();
+        },
+        { threshold: 0.25 },
+    ).observe($(".screen"));
     document.addEventListener("visibilitychange", syncReel);
 
     // ------------------------------------------------------------------ smooth scroll + links
@@ -82,7 +85,8 @@
     }
     const goTo = (target, immediate = false) => {
         if (lenis) lenis.scrollTo(target, { duration: 1.4, immediate, force: immediate });
-        else if (typeof target === "number") scrollTo({ top: target, behavior: immediate || reduce ? "instant" : "smooth" });
+        else if (typeof target === "number")
+            scrollTo({ top: target, behavior: immediate || reduce ? "instant" : "smooth" });
         else target.scrollIntoView({ behavior: immediate || reduce ? "instant" : "smooth" });
     };
     const frameEl = $(".ex-frame");
@@ -116,7 +120,8 @@
         museumHold = on;
         root.classList.toggle("museum-hold", on);
         if (on) {
-            if (lenis) lenis.scrollTo(frameEl, { duration: 0.8, force: true, onComplete: () => museumHold && lenis.stop() });
+            if (lenis)
+                lenis.scrollTo(frameEl, { duration: 0.8, force: true, onComplete: () => museumHold && lenis.stop() });
             else frameEl.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
         } else lenis?.start();
     }
@@ -153,6 +158,35 @@
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
+    // ------------------------------------------------------------------ back to top
+    // Near the end of the page a brass ring pops in, filled as far as the visitor has
+    // scrolled. Pressed, its arrow launches upward, the page glides home and the button
+    // bows out; it stays away until the visitor comes back down to the end.
+    const toTop = $(".to-top");
+    const ringFill = $(".ring-fill", toTop);
+    let toTopGone = false;
+    function syncToTop() {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const nearEnd = max > 0 && max - scrollY < innerHeight * 1.1;
+        if (!nearEnd) toTopGone = false;
+        // The ring fills with how far down the page the visitor has come.
+        ringFill.style.strokeDashoffset = (1 - (max > 0 ? clamp(scrollY / max) : 0)).toFixed(3);
+        toTop.classList.toggle("is-on", nearEnd && !toTopGone);
+        toTop.tabIndex = nearEnd && !toTopGone ? 0 : -1;
+    }
+    toTop.addEventListener("click", () => {
+        toTopGone = true;
+        toTop.classList.add("is-launch");
+        setTimeout(() => {
+            toTop.classList.remove("is-on");
+            goTo(0);
+        }, 380);
+        setTimeout(() => toTop.classList.remove("is-launch"), 1300);
+    });
+    addEventListener("scroll", syncToTop, { passive: true });
+    addEventListener("resize", syncToTop);
+    syncToTop();
+
     // Old links (?chapter=…, #projects, #about) all lead into the museum now.
     function deepLink() {
         const q = new URLSearchParams(location.search).get("chapter");
@@ -160,7 +194,8 @@
         const frame = $('iframe[name="exhibitionFrame"]');
         if (hall) frame.src = "exhibition.html?embedded=1#room/" + hall;
         const hash = location.hash.slice(1);
-        const id = hall || hash === "projects" || hash === "experience" ? "exhibition" : hash === "about" ? "studio" : hash;
+        const id =
+            hall || hash === "projects" || hash === "experience" ? "exhibition" : hash === "about" ? "studio" : hash;
         const node = id && document.getElementById(id);
         if (node) goTo(id === "exhibition" ? frameEl : node, true);
     }
@@ -204,16 +239,18 @@
         );
         root.addEventListener("pointerleave", hide);
         $$("iframe").forEach((f) => f.addEventListener("pointerenter", hide));
-        $$(".reel-nav button, .screen-open, .ex-rooms a, .contact-link, .mark, .bar-enter, .enter-ring").forEach((b) => {
-            const mx = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3.out" }),
-                my = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3.out" });
-            b.addEventListener("pointermove", (e) => {
-                const r = b.getBoundingClientRect();
-                mx(clamp((e.clientX - r.left - r.width / 2) * 0.3, -10, 10));
-                my(clamp((e.clientY - r.top - r.height / 2) * 0.3, -10, 10));
-            });
-            b.addEventListener("pointerleave", () => (mx(0), my(0)));
-        });
+        $$(".reel-nav button, .screen-open, .ex-rooms a, .contact-link, .mark, .bar-enter, .enter-ring").forEach(
+            (b) => {
+                const mx = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3.out" }),
+                    my = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3.out" });
+                b.addEventListener("pointermove", (e) => {
+                    const r = b.getBoundingClientRect();
+                    mx(clamp((e.clientX - r.left - r.width / 2) * 0.3, -10, 10));
+                    my(clamp((e.clientY - r.top - r.height / 2) * 0.3, -10, 10));
+                });
+                b.addEventListener("pointerleave", () => (mx(0), my(0)));
+            },
+        );
     }
 
     if (!motion) {
@@ -239,7 +276,12 @@
             .from(".facade-rule", { scaleX: 0, duration: 1.4, ease: "expo.inOut" }, 1.0)
             .from(".facade-sub, .facade-kr", { opacity: 0, y: 14, duration: 1.2, stagger: 0.1 }, 1.2)
             .from(".facade-foot > *", { opacity: 0, y: 16, duration: 1.2, stagger: 0.1, clearProps: "transform" }, 1.4)
-            .fromTo(".bar", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out", clearProps: "opacity" }, 1.4)
+            .fromTo(
+                ".bar",
+                { opacity: 0 },
+                { opacity: 1, duration: 1.2, ease: "power2.out", clearProps: "opacity" },
+                1.4,
+            )
             .add(() => buildFacadeScroll());
     }
     // Scrolling, you walk through the doorway: the letters of MUSE part to either side,
@@ -251,20 +293,33 @@
     let facadeScroll = null;
     const buildFacadeScroll = () => {
         if (facadeScroll) return;
-        facadeScroll = gsap.timeline({ scrollTrigger: { trigger: ".facade", start: "top top", end: "bottom bottom", scrub: 0.7 } })
-        .to(".facade-foot", { opacity: 0, y: 30, duration: 0.25, ease: "power1.in" }, 0)
-        .to(".facade-copy .kicker, .facade-sub, .facade-kr, .facade-rule", { opacity: 0, y: -24, duration: 0.3, stagger: 0.02, ease: "power1.in" }, 0.05)
-        .to(letters, {
-            x: (i) => (i - 1.5) * (wide() ? 16 : 22) + "vw",
-            opacity: 0,
-            filter: "blur(6px)",
-            duration: 0.6,
-            ease: "power2.in",
-        }, 0.1)
-        .to(".facade-arch", { scale: wide() ? 3.4 : 4.2, transformOrigin: "50% 62%", duration: 0.85, ease: "power2.in" }, 0.1)
-        .to(".arch-outer", { opacity: 1, duration: 0.5 }, 0.1)
-        .to(".facade-light", { scale: 1.8, opacity: 1, duration: 0.85, ease: "power1.in" }, 0.1)
-        .to(pin, { "--fade": 1, duration: 0.25, ease: "none" }, 0.75);
+        facadeScroll = gsap
+            .timeline({ scrollTrigger: { trigger: ".facade", start: "top top", end: "bottom bottom", scrub: 0.7 } })
+            .to(".facade-foot", { opacity: 0, y: 30, duration: 0.25, ease: "power1.in" }, 0)
+            .to(
+                ".facade-copy .kicker, .facade-sub, .facade-kr, .facade-rule",
+                { opacity: 0, y: -24, duration: 0.3, stagger: 0.02, ease: "power1.in" },
+                0.05,
+            )
+            .to(
+                letters,
+                {
+                    x: (i) => (i - 1.5) * (wide() ? 16 : 22) + "vw",
+                    opacity: 0,
+                    filter: "blur(6px)",
+                    duration: 0.6,
+                    ease: "power2.in",
+                },
+                0.1,
+            )
+            .to(
+                ".facade-arch",
+                { scale: wide() ? 3.4 : 4.2, transformOrigin: "50% 62%", duration: 0.85, ease: "power2.in" },
+                0.1,
+            )
+            .to(".arch-outer", { opacity: 1, duration: 0.5 }, 0.1)
+            .to(".facade-light", { scale: 1.8, opacity: 1, duration: 0.85, ease: "power1.in" }, 0.1)
+            .to(pin, { "--fade": 1, duration: 0.25, ease: "none" }, 0.75);
     };
     // At rest, the doorway and its light drift a little with the pointer.
     if (fine) {
@@ -272,7 +327,8 @@
         const lx = gsap.quickTo(".facade-light", "x", { duration: 1.6, ease: "power3.out" });
         const ly = gsap.quickTo(".facade-light", "y", { duration: 1.6, ease: "power3.out" });
         pin.addEventListener("pointermove", (e) => {
-            const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+            const nx = e.clientX / innerWidth - 0.5,
+                ny = e.clientY / innerHeight - 0.5;
             ax(-nx * 18);
             lx(nx * 60);
             ly(ny * 40);
@@ -280,16 +336,29 @@
     }
 
     const loader = $(".loader");
-    const arrivingDeep = new URLSearchParams(location.search).has("chapter") || /^#(projects|experience|exhibition|studio|about|contact|rooms|screening)$/.test(location.hash);
+    const arrivingDeep =
+        new URLSearchParams(location.search).has("chapter") ||
+        /^#(projects|experience|exhibition|studio|about|contact|rooms|screening)$/.test(location.hash);
     if (loader && !root.classList.contains("intro-seen") && !arrivingDeep) {
-        try { sessionStorage.setItem("muse-intro", "1"); } catch (e) {}
+        try {
+            sessionStorage.setItem("muse-intro", "1");
+        } catch (e) {}
         lenis?.stop();
         const count = $(".loader-count");
         const n = { v: 0 };
         gsap.timeline({ onComplete: () => (loader.remove(), lenis?.start()) })
             .from(".loader-word span", { yPercent: 110, duration: 1, stagger: 0.07, ease: "expo.out" }, 0)
             .from(".loader-rule", { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, 0.2)
-            .to(n, { v: 100, duration: 1.5, ease: "power2.inOut", onUpdate: () => (count.textContent = String(Math.round(n.v)).padStart(3, "0")) }, 0)
+            .to(
+                n,
+                {
+                    v: 100,
+                    duration: 1.5,
+                    ease: "power2.inOut",
+                    onUpdate: () => (count.textContent = String(Math.round(n.v)).padStart(3, "0")),
+                },
+                0,
+            )
             .to(".loader-word span", { yPercent: -110, duration: 0.7, stagger: 0.05, ease: "expo.in" }, 1.55)
             .to(".loader-rule", { scaleX: 0, duration: 0.6, ease: "expo.in" }, 1.6)
             .to(loader, { yPercent: -100, duration: 1, ease: "expo.inOut" }, 2.05)
@@ -305,7 +374,14 @@
     gsap.fromTo(
         frameEl,
         { scale: 0.86, y: 60, clipPath: "inset(0% 0% 0% 0% round 28px)", filter: "brightness(.55)" },
-        { scale: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 0px)", filter: "brightness(1)", ease: "power2.out", scrollTrigger: { trigger: frameEl, start: "top bottom", end: "top 10%", scrub: 0.6 } },
+        {
+            scale: 1,
+            y: 0,
+            clipPath: "inset(0% 0% 0% 0% round 0px)",
+            filter: "brightness(1)",
+            ease: "power2.out",
+            scrollTrigger: { trigger: frameEl, start: "top bottom", end: "top 10%", scrub: 0.6 },
+        },
     );
 
     // ------------------------------------------------------------------ titles + copy
@@ -321,22 +397,61 @@
             if (italic) mask.append(holder);
         });
         t.replaceChildren(mask);
-        gsap.from($$(".c", t), { yPercent: 108, duration: 1.3, stagger: 0.04, ease: "expo.out", scrollTrigger: { trigger: t, start: "top 85%", once: true } });
+        gsap.from($$(".c", t), {
+            yPercent: 108,
+            duration: 1.3,
+            stagger: 0.04,
+            ease: "expo.out",
+            scrollTrigger: { trigger: t, start: "top 85%", once: true },
+        });
     });
-    $$(".section-head .no, .lede, .museum-head, .statement .no, .statement-foot, .contact .no, .contact-foot, .screen-foot").forEach((n) => {
-        gsap.from(n, { y: 24, opacity: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: n, start: "top 92%", once: true } });
+    $$(
+        ".section-head .no, .lede, .museum-head, .statement .no, .statement-foot, .contact .no, .contact-foot, .screen-foot",
+    ).forEach((n) => {
+        gsap.from(n, {
+            y: 24,
+            opacity: 0,
+            duration: 1.1,
+            ease: "power3.out",
+            scrollTrigger: { trigger: n, start: "top 92%", once: true },
+        });
     });
 
     // ------------------------------------------------------------------ rooms: cards rise in turn
     ST.batch($$(".room-card"), {
         start: "top 90%",
         once: true,
-        onEnter: (b) => gsap.from(b, { y: 60, opacity: 0, duration: 1.3, stagger: 0.1, ease: "expo.out", clearProps: "transform,opacity" }),
+        onEnter: (b) =>
+            gsap.from(b, {
+                y: 60,
+                opacity: 0,
+                duration: 1.3,
+                stagger: 0.1,
+                ease: "expo.out",
+                clearProps: "transform,opacity",
+            }),
     });
 
     // ------------------------------------------------------------------ screening: the screen lights up
-    gsap.fromTo(".screen-frame", { scale: 0.9, filter: "brightness(.35)" }, { scale: 1, filter: "brightness(1)", ease: "power2.out", scrollTrigger: { trigger: ".screen", start: "top 90%", end: "top 30%", scrub: 0.6 } });
-    gsap.fromTo(".screen-spill", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: ".screen", start: "top 70%", end: "top 30%", scrub: true } });
+    gsap.fromTo(
+        ".screen-frame",
+        { scale: 0.9, filter: "brightness(.35)" },
+        {
+            scale: 1,
+            filter: "brightness(1)",
+            ease: "power2.out",
+            scrollTrigger: { trigger: ".screen", start: "top 90%", end: "top 30%", scrub: 0.6 },
+        },
+    );
+    gsap.fromTo(
+        ".screen-spill",
+        { opacity: 0 },
+        {
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: { trigger: ".screen", start: "top 70%", end: "top 30%", scrub: true },
+        },
+    );
 
     // ------------------------------------------------------------------ studio: words fill in with the scroll
     const statement = $(".statement-text");
@@ -353,30 +468,53 @@
         start: "top 82%",
         end: "bottom 42%",
         scrub: true,
-        onUpdate: ({ progress }) => wordEls.forEach((w, i) => w.style.setProperty("--o", (0.12 + 0.88 * clamp(progress * (wordEls.length + 1.5) - i)).toFixed(3))),
+        onUpdate: ({ progress }) =>
+            wordEls.forEach((w, i) =>
+                w.style.setProperty("--o", (0.12 + 0.88 * clamp(progress * (wordEls.length + 1.5) - i)).toFixed(3)),
+            ),
     });
-    ST.batch($$(".visit li"), { start: "top 90%", once: true, onEnter: (b) => gsap.from(b, { y: 40, opacity: 0, duration: 1.2, stagger: 0.12, ease: "expo.out" }) });
+    ST.batch($$(".visit li"), {
+        start: "top 90%",
+        once: true,
+        onEnter: (b) => gsap.from(b, { y: 40, opacity: 0, duration: 1.2, stagger: 0.12, ease: "expo.out" }),
+    });
 
     // ------------------------------------------------------------------ contact
-    gsap.from(".ct-line > span", { yPercent: 110, duration: 1.4, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 85%", once: true } });
+    gsap.from(".ct-line > span", {
+        yPercent: 110,
+        duration: 1.4,
+        stagger: 0.12,
+        ease: "expo.out",
+        scrollTrigger: { trigger: ".contact-title", start: "top 85%", once: true },
+    });
 
     // ------------------------------------------------------------------ a gentle catch at each section
     // When scrolling comes to rest close to where a section begins, the page eases the
     // last little way so that section sits squarely on screen.
     if (lenis) {
-        const stops = () => [$("#rooms"), $("#screening"), $("#studio"), $("#contact"), frameEl].map((n) => n.getBoundingClientRect().top + scrollY);
-        let settleTimer = 0, settling = false;
+        const stops = () =>
+            [$("#rooms"), $("#screening"), $("#studio"), $("#contact"), frameEl].map(
+                (n) => n.getBoundingClientRect().top + scrollY,
+            );
+        let settleTimer = 0,
+            settling = false;
         lenis.on("scroll", ({ velocity }) => {
             clearTimeout(settleTimer);
             if (settling || museumHold || Math.abs(velocity) > 0.4) return;
             settleTimer = setTimeout(() => {
                 if (museumHold) return;
-                const y = lenis.scroll, range = innerHeight * 0.22;
+                const y = lenis.scroll,
+                    range = innerHeight * 0.22;
                 let best = null;
-                for (const t of stops()) if (Math.abs(t - y) < range && (best === null || Math.abs(t - y) < Math.abs(best - y))) best = t;
+                for (const t of stops())
+                    if (Math.abs(t - y) < range && (best === null || Math.abs(t - y) < Math.abs(best - y))) best = t;
                 if (best === null || Math.abs(best - y) < 2) return;
                 settling = true;
-                lenis.scrollTo(best, { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: () => (settling = false) });
+                lenis.scrollTo(best, {
+                    duration: 0.9,
+                    easing: (t) => 1 - Math.pow(1 - t, 3),
+                    onComplete: () => (settling = false),
+                });
                 setTimeout(() => (settling = false), 1100);
             }, 160);
         });

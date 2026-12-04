@@ -52,6 +52,18 @@ html.tour-open .museum-lock {
 .tour.is-cinema::after {
     border-block-width: min(9vh, 84px);
 }
+/* Phones: during the guided walk the buttons rise clear of the lower letterbox bar,
+   leaving the bar to the caption. */
+@media (max-width: 760px) {
+    .tour .tour-bottom {
+        transition:
+            opacity 0.8s ease,
+            bottom 0.9s var(--m-ease, ease);
+    }
+    .tour.is-cinema .tour-bottom {
+        bottom: calc(min(9vh, 84px) + 12px);
+    }
+}
 .tour.is-cinema .tour-bottom .tour-map,
 .tour.is-cinema .tour-rooms,
 .tour.is-cinema .tour-goto,

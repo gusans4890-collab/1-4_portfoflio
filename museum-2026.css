@@ -374,8 +374,7 @@ body > dialog .detail-links {
         min-height: 36px;
         padding: 0 12px;
     }
-    /* One row along the bottom: zoom and "⋯" on the left, auto-tour on the right,
-       clear of the Enter bar above. Less-used controls unfold on a row above. */
+    /* Zoom and "⋯" share the bottom row; secondary icons rise above the ellipsis. */
     #museum .room-controls {
         left: 12px;
         right: 118px;
@@ -392,29 +391,52 @@ body > dialog .detail-links {
         display: none;
         order: -1;
     }
-    /* Unfolded, the extra row uses the full width (one line), and the Enter bar
-       steps up out of its way. */
-    #museum .room-controls.is-open {
-        right: 12px;
-    }
-    #museum .enter-tour {
-        transition:
-            bottom 0.35s ease,
-            box-shadow 0.6s;
-    }
-    #museum:has(.room-controls.is-open) .enter-tour {
-        bottom: 128px;
-    }
     #museum .room-controls.is-open .is-extra {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        font-size: 0;
+        letter-spacing: 0;
+        position: absolute;
+        left: 0;
         animation: plan-more-in 0.3s ease both;
     }
-    #museum .room-controls.is-open::before {
-        content: "";
-        order: 0;
-        flex-basis: 100%;
-        height: 0;
+    #museum .room-controls.is-open #museMusic {
+        bottom: calc(100% + 8px);
+    }
+    #museum .room-controls.is-open #overview {
+        bottom: calc(100% + 52px);
+        animation-delay: 0.05s;
+    }
+    #museum .room-controls.is-open #modelView {
+        bottom: calc(100% + 96px);
+        animation-delay: 0.1s;
+    }
+    #museum .room-controls.is-open #museMusic::before {
+        content: "♪";
+        font: 20px/1 var(--m-sans);
+    }
+    #museum .room-controls.is-open #overview::before {
+        content: "↺";
+        font: 22px/1 var(--m-sans);
+    }
+    #museum .room-controls.is-open #modelView::before {
+        content: "3D";
+        font: 700 11px/1 var(--m-sans);
+        letter-spacing: -0.08em;
+    }
+    #museum .room-controls.is-open .is-extra,
+    #museum .room-controls.is-open .is-extra:hover,
+    #museum .room-controls.is-open .is-extra:focus-visible,
+    #museum .room-controls.is-open .is-extra[aria-pressed="true"] {
+        border-color: var(--m-line);
+        background: #0d0c0a;
+        color: #fff;
     }
     #museum .room-controls button.plan-more {
         display: inline-flex;
@@ -424,6 +446,13 @@ body > dialog .detail-links {
         padding: 0;
         font-size: 18px;
         letter-spacing: 0;
+        order: 0;
+    }
+    #museum .room-controls #zoomOut {
+        order: 1;
+    }
+    #museum .room-controls #zoomIn {
+        order: 2;
     }
 }
 /* The "⋯" button exists only on phones. */

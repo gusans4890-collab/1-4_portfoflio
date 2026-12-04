@@ -518,11 +518,27 @@
         const stage = $(".room-stage");
         const titles = steps.map((st) => $("h3", st));
         let current = 0,
-            queued = 0;
+            queued = 0,
+            pinnedAt = 0;
         const pick = () => {
             queued = 0;
             const one = matchMedia("(max-width: 900px)").matches;
-            const top = one ? stage.getBoundingClientRect().bottom : 64;
+            const phone = matchMedia("(max-width: 700px)").matches;
+            const stageRect = stage.getBoundingClientRect();
+            const stickyTop = phone ? 6 : 0;
+            if (one && stageRect.top > stickyTop) {
+                pinnedAt = 0;
+                if (current !== 0) show((current = 0));
+                return;
+            }
+            if (one) {
+                if (!pinnedAt) {
+                    pinnedAt = performance.now();
+                    return;
+                }
+                if (performance.now() - pinnedAt < 250) return;
+            }
+            const top = one ? stageRect.bottom : 64;
             const mid = (top + innerHeight) / 2;
             let best = 0,
                 gap = Infinity;

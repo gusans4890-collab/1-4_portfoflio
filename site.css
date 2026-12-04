@@ -1750,9 +1750,15 @@ html.museum-hold body {
     .room-scroll {
         margin-top: -58px;
     }
+    .room-stage {
+        top: 6px;
+    }
     .rooms .section-head {
         position: relative;
         z-index: 2;
+    }
+    .rooms .section-head .lede {
+        margin-top: 5px;
     }
     .screening {
         padding: 76px 0 56px;

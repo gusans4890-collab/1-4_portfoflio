@@ -1187,7 +1187,7 @@ html.tour-open .museum-lock {
     /* The room list is hidden here; the bar sits centred above the controls. */
     #museum .enter-tour {
         right: auto;
-        bottom: 84px;
+        bottom: 72px;
         left: 50%;
         width: min(236px, calc(100vw - 32px));
         transform: translateX(-50%);

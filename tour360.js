@@ -6198,8 +6198,10 @@
     }
     function syncMusicButtons() {
         for (const b of musicButtons) {
-            b.setAttribute("aria-pressed", String(sound.on && sound.playing));
-            b.textContent = sound.on && sound.playing ? "♪ 음악 끄기" : "♪ 음악 켜기";
+            const playing = sound.on && sound.playing;
+            b.setAttribute("aria-pressed", String(playing));
+            b.setAttribute("aria-label", playing ? "음악 끄기" : "음악 켜기");
+            b.textContent = playing ? "♪ 음악 끄기" : "♪ 음악 켜기";
         }
     }
     document.addEventListener("visibilitychange", musicLevel);
@@ -6815,6 +6817,7 @@
             ov.goal = v === "plan" ? { ...PLAN } : { ...MODEL };
             ov.view = v;
             viewToggle.textContent = v === "plan" ? "3D로 보기" : "평면으로 보기";
+            viewToggle.setAttribute("aria-label", viewToggle.textContent);
             viewToggle.setAttribute("aria-pressed", String(v !== "plan"));
             wake();
         };

@@ -1570,7 +1570,10 @@
         if (art.mirror) art.mirror.scale.set(w, -h, 1);
         if (art.glow) art.glow.scale.set(w * 1.5 + 0.3, h * 1.5 + 0.3, 1);
         if (art.halo) art.halo.scale.set(w * 1.8 + 0.6, 1.9, 1);
-        if (art.placard) {
+        if (art.placard && s.kiosk) {
+            // Media stands: the label sits on the stand itself, centred under the screen.
+            art.placard.position.set(0, -h / 2 - 0.14 - PLACARD_H / 2, -0.004);
+        } else if (art.placard) {
             const beside = s.labelRight || (s.slot - w) / 2 > PLACARD_W + 0.3;
             art.placard.position.set(
                 beside ? w / 2 + 0.16 + PLACARD_W / 2 : w / 2 - PLACARD_W / 2,
@@ -1655,7 +1658,7 @@
                 scene.add(art.halo);
             }
         }
-        if (!s.kiosk) placard(art);
+        placard(art);
         fitArt(art, s.w / s.h);
         const work = s.work;
         // Prints load their full-size source; a very tall page scrolls inside its frame.

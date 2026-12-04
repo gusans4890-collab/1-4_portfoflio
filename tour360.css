@@ -471,6 +471,7 @@ html.tour-open .museum-lock {
 .tour-loading.is-done {
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
 }
 .tour-veil {
     position: absolute;
@@ -685,6 +686,8 @@ html.tour-open .museum-lock {
         align-items: center;
         gap: 8px;
         position: absolute;
+        /* above the full-width action bar, which would otherwise swallow the tap */
+        z-index: 3;
         left: 0;
         bottom: 0;
         min-height: 40px;
@@ -715,6 +718,7 @@ html.tour-open .museum-lock {
     }
     .tour .tour-rooms {
         position: absolute;
+        z-index: 3;
         left: 0;
         bottom: 50px;
         display: flex;

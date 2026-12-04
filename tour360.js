@@ -144,7 +144,7 @@
             <button class="tour-read-exit" type="button">나가기 <span aria-hidden="true">×</span></button>
         </div>
         <div class="tour-bottom">
-            <div class="tour-map"><canvas width="200" height="236" aria-label="미니맵. 눌러서 전시실로 이동합니다."></canvas><span class="tour-map-here" aria-hidden="true">현위치</span></div>
+            <div class="tour-map"><canvas width="330" height="496" aria-label="미니맵. 전시실 이름을 눌러 그 방으로 이동합니다."></canvas><span class="tour-map-here" aria-hidden="true">현위치</span><div class="tour-map-keys"><button class="tour-map-lang" type="button" aria-label="미니맵 영문으로 보기">EN</button><button class="tour-map-zoom" type="button" data-step="1" aria-label="미니맵 크게">+</button><button class="tour-map-zoom" type="button" data-step="-1" aria-label="미니맵 작게">−</button></div></div>
             <button class="tour-goto" type="button" aria-expanded="false" aria-label="전시실 이동 목록 열기"><i aria-hidden="true"></i>전시실</button>
             <nav class="tour-rooms" aria-label="전시실 이동"></nav>
             <div class="tour-actions">
@@ -4377,7 +4377,13 @@
         // One room-name sign per space, all alike: same size, same height above the works,
         // same track spot; only the ink changes so it reads on pale or dark walls.
         innerSign(0, 4.25, 9 - P - 0.008, Math.PI, 2.35);
-        innerSign(1, (15.6 + P + W) / 2, 0.008, 0);
+        innerSign(1, (15.6 + P + W) / 2, 0.008, 0, 4.2); // level with the Graphic Studio sign on the same wall line
+        // and the Graphic Studio named again high on its long north wall, above the prints
+        innerSign(0, 6, 0.008, 0, 4.2);
+        // Motion Hall and Media Chamber named the same way on the south wall, either side of
+        // the exit: same height, each centred on its room, mirroring the two signs opposite
+        innerSign(2, 6, D - 0.008, Math.PI, 4.2);
+        innerSign(3, (15.6 + P + W) / 2, D - 0.008, Math.PI, 4.2);
         museumMotto(12 - P - 0.008, 2.6, -Math.PI / 2);
         collaborators(4.25, 12.6 + P + 0.008, 0);
         innerSign(2, 12 - P - 0.008, 18.9, -Math.PI / 2, 2.6);
@@ -5595,8 +5601,42 @@
     }
 
     /* ------------------------------------------------------------ minimap */
+    let mapLang = "ko";
+    const langKey = tour.querySelector(".tour-map-lang");
+    langKey.onclick = (e) => {
+        e.stopPropagation();
+        mapLang = mapLang === "ko" ? "en" : "ko";
+        langKey.textContent = mapLang === "ko" ? "EN" : "한";
+        langKey.setAttribute("aria-label", mapLang === "ko" ? "미니맵 영문으로 보기" : "미니맵 한글로 보기");
+        drawMap();
+    };
+    // Map size: three steps, remembered for this viewer.
+    const MAP_SIZES = [170, 205, 250];
+    let mapSize = 1;
+    try {
+        const v = Number(localStorage.getItem("muse-map-size"));
+        if (v >= 0 && v < MAP_SIZES.length) mapSize = v;
+    } catch {}
+    const zoomKeys = [...tour.querySelectorAll(".tour-map-zoom")];
+    function setMapSize(n, redraw = true) {
+        mapSize = Math.max(0, Math.min(MAP_SIZES.length - 1, n));
+        tour.style.setProperty("--map-w", MAP_SIZES[mapSize] + "px");
+        zoomKeys.forEach((b) => (b.disabled = Number(b.dataset.step) > 0 ? mapSize === MAP_SIZES.length - 1 : mapSize === 0));
+        try {
+            localStorage.setItem("muse-map-size", String(mapSize));
+        } catch {}
+        if (redraw) drawMap();
+    }
+    zoomKeys.forEach(
+        (b) =>
+            (b.onclick = (e) => {
+                e.stopPropagation();
+                setMapSize(mapSize + Number(b.dataset.step));
+            }),
+    );
+    setMapSize(mapSize, false);
     function mapFrame() {
-        const pad = 10,
+        const pad = 6 * (mapCanvas.width / 200),
             top = NORTH_EDGE,
             span = D - top;
         const s = Math.min((mapCanvas.width - pad * 2) / W, (mapCanvas.height - pad * 2) / span);
@@ -5618,33 +5658,91 @@
             g.fillRect(gd.x0 * s, gd.z0 * s, (gd.x1 - gd.x0) * s, (gd.z1 - gd.z0) * s);
         });
         g.fillStyle = "rgba(236,230,218,.9)";
-        g.fillRect((J.x - 2.4) * s, (THEATER.z0 + 0.1) * s, 4.8 * s, 2);
+        const q = mapCanvas.width / 200;
+        g.fillRect((J.x - 2.4) * s, (THEATER.z0 + 0.1) * s, 4.8 * s, 2 * q);
         ROOMS.forEach((r, i) => {
             const light = !isDark(galleryFinish(halls[i]));
             g.fillStyle =
-                i === here ? "rgba(196,163,116,.42)" : light ? "rgba(236,230,218,.2)" : "rgba(236,230,218,.08)";
+                i === here ? "rgba(196,163,116,.26)" : light ? "rgba(236,230,218,.14)" : "rgba(236,230,218,.07)";
             g.fillRect(r.x0 * s, r.z0 * s, (r.x1 - r.x0) * s, (r.z1 - r.z0) * s);
         });
         g.fillStyle = "rgba(236,230,218,.75)";
         for (const w of walls2D)
-            g.fillRect(w.x0 * s, w.z0 * s, Math.max(1, (w.x1 - w.x0) * s), Math.max(1, (w.z1 - w.z0) * s));
+            g.fillRect(w.x0 * s, w.z0 * s, Math.max(q, (w.x1 - w.x0) * s), Math.max(q, (w.z1 - w.z0) * s));
         g.fillStyle = "rgba(196,163,116,.95)";
-        for (const a of arts) g.fillRect(a.x * s - 1.5, a.z * s - 1.5, 3, 3);
+        for (const a of arts) g.fillRect(a.x * s - 1.5 * q, a.z * s - 1.5 * q, 3 * q, 3 * q);
+        // Each room outlined, the one you're in traced in lit brass, and its name written
+        // inside it (where the map is shown large enough to read), so the map is also the
+        // way to move between rooms.
+        const spaces = [...ROOMS, THEATER];
+        const showNames = mapCanvas.clientWidth >= 150;
+        spaces.forEach((r, i) => {
+            const x0 = r.x0 * s,
+                z0 = r.z0 * s,
+                w = (r.x1 - r.x0) * s,
+                d = (r.z1 - r.z0) * s;
+            const on = i === here;
+            g.save();
+            if (on) {
+                // the room you're in: a lit brass double line
+                g.shadowColor = "rgba(240,200,130,.85)";
+                g.shadowBlur = 12 * q;
+                g.strokeStyle = "#f0cf94";
+                g.lineWidth = 2 * q;
+                g.strokeRect(x0 + q, z0 + q, w - 2 * q, d - 2 * q);
+                g.shadowBlur = 0;
+                g.strokeStyle = "rgba(240,207,148,.45)";
+                g.lineWidth = 0.8 * q;
+                g.strokeRect(x0 + 4.5 * q, z0 + 4.5 * q, w - 9 * q, d - 9 * q);
+            } else {
+                g.strokeStyle = "rgba(196,163,116,.32)";
+                g.lineWidth = 0.8 * q;
+                g.strokeRect(x0 + 0.5 * q, z0 + 0.5 * q, w - q, d - q);
+            }
+            g.restore();
+            if (!showNames) return;
+            // One name per room, in the language chosen with the map's 한/EN key.
+            const label = mapLang === "en" ? (i < 4 ? TITLES[i] : "Screening Room") : i < 4 ? halls[i].name : "상영관";
+            const cx = x0 + w / 2,
+                cz = z0 + d / 2;
+            g.save();
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+            g.shadowColor = "rgba(20,16,10,.75)";
+            g.shadowBlur = 5 * q;
+            const font = (px) =>
+                mapLang === "en"
+                    ? `600 ${px}px "Cormorant Garamond", Georgia, serif`
+                    : `700 ${px}px Pretendard, "Malgun Gothic", sans-serif`;
+            let size = (mapLang === "en" ? 18 : 15) * q;
+            g.font = font(size);
+            while (g.measureText(label).width > w - 10 * q && size > 9 * q) {
+                size -= 0.25 * q;
+                g.font = font(size);
+            }
+            g.fillStyle = on ? "#ffe2a8" : "#f4efe6";
+            g.fillText(label, cx, cz - 3 * q);
+            // a short brass rule beneath, like a museum label
+            g.shadowBlur = 0;
+            g.fillStyle = on ? "#f0cf94" : "rgba(196,163,116,.85)";
+            g.fillRect(cx - 8 * q, cz + size / 2 + 2 * q, 16 * q, 0.9 * q);
+            g.restore();
+        });
         const px = pos.x * s,
             pz = pos.z * s,
             half = ((fov * Math.PI) / 360) * (canvas.clientWidth / canvas.clientHeight || 1.6);
         const dir = Math.atan2(-Math.cos(yaw), -Math.sin(yaw));
-        const grad = g.createRadialGradient(px, pz, 0, px, pz, 34);
+        const grad = g.createRadialGradient(px, pz, 0, px, pz, 34 * q);
         grad.addColorStop(0, "rgba(236,230,218,.55)");
         grad.addColorStop(1, "rgba(236,230,218,0)");
         g.fillStyle = grad;
         g.beginPath();
         g.moveTo(px, pz);
-        g.arc(px, pz, 34, dir - Math.min(half, 1.2), dir + Math.min(half, 1.2));
+        g.arc(px, pz, 34 * q, dir - Math.min(half, 1.2), dir + Math.min(half, 1.2));
         g.closePath();
         g.fill();
         // the visitor's own dot, drawn larger when the map is shown small (phones)
-        const k = Math.max(1, (mapCanvas.width / (mapCanvas.clientWidth || mapCanvas.width)) * 0.75);
+        const k = Math.max(q * 0.9, (mapCanvas.width / (mapCanvas.clientWidth || mapCanvas.width)) * 0.75);
         g.fillStyle = "#ece6da";
         g.beginPath();
         g.arc(px, pz, 3.5 * k, 0, 7);

@@ -693,9 +693,9 @@ html.tour-open .museum-lock {
     .tour .tour-bottom .tour-map {
         display: block;
         position: fixed;
-        left: 16px;
-        right: auto;
-        top: calc(clamp(16px, 3vw, 36px) + 92px);
+        left: auto;
+        right: 16px;
+        top: calc(clamp(16px, 3vw, 36px) + 56px);
         padding: 5px 5px 5px;
         border-radius: 10px;
         border-color: rgba(236, 230, 218, 0.2);

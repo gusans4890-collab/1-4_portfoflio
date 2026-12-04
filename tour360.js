@@ -5387,6 +5387,19 @@
         setGoto(false);
         setMore(!actions.classList.contains("is-open"));
     };
+    // Wide screens: the Enter bar spans exactly the hint row beneath it (hint + auto-tour),
+    // so the two read as one right-hand column. The hint text changes, so keep watching.
+    const enterBar = document.getElementById("enterTour"),
+        walkTools = document.querySelector("#museum .walk-tools");
+    if (enterBar && walkTools && "ResizeObserver" in window) {
+        const syncEnter = () => {
+            const w = walkTools.offsetWidth;
+            enterBar.style.width = innerWidth > 900 && w ? Math.max(220, w) + "px" : "";
+        };
+        new ResizeObserver(syncEnter).observe(walkTools);
+        addEventListener("resize", syncEnter);
+        syncEnter();
+    }
     // Phones: one "전시실" key at the left; tapping it raises the room list above it.
     const gotoButton = tour.querySelector(".tour-goto"),
         tourBottom = tour.querySelector(".tour-bottom");
@@ -6387,8 +6400,9 @@
                     const sy = Math.abs(rx * up.x + ry * up.y + rz * up.z);
                     need = Math.max(need, along + sx / tanH, along + sy / tanV);
                 }
-        // phones stand a little closer, so the plan fills more of the narrow frame
-        const r = (aspect < 1.2 ? Math.max(fit * 1.1, need * 1.04) : fit * 1.1) * ov.dist * (innerWidth <= 700 ? 0.86 : 1);
+        // phones stand a little closer, so the plan fills more of the narrow frame; larger
+        // screens a little further back, so the model sits with more air around it
+        const r = (aspect < 1.2 ? Math.max(fit * 1.1, need * 1.04) : fit * 1.1) * ov.dist * (innerWidth <= 700 ? 0.86 : 1.1);
         return new T.Vector3(
             CENTER.x + Math.sin(ov.yaw) * c * r,
             Math.sin(ov.pitch) * r,

@@ -5539,7 +5539,7 @@
         // phones show only the title line, so it is kept to one short word there
         title(
             "Welcome",
-            innerWidth <= 600 ? "환영합니다" : "MUSE 디자인 미술관에 오신 것을 환영합니다",
+            innerWidth <= 600 ? "WELCOME" : "MUSE 디자인 미술관에 오신 것을 환영합니다",
             "천천히 둘러보시길 바랍니다",
         );
         await hold(3600, token);
@@ -5589,11 +5589,7 @@
                 await hold(500, token);
                 if (cinema !== token) break;
                 const w = art.s.work;
-                title(
-                    h.en,
-                    w.name,
-                    w.kind === "video" ? "Moving image" : w.kind === "website" ? "Website" : "Print",
-                );
+                title(h.en, w.name, w.kind === "video" ? "Moving image" : w.kind === "website" ? "Website" : "Print");
                 // The view holds still while the work is on screen.
                 const ms = h === halls[3] ? 5000 : w.kind === "video" ? 7000 : 4800;
                 if (w.kind === "video" && w.src) playArt(art, { sound: false });
@@ -5666,7 +5662,9 @@
     function setMapSize(n, redraw = true) {
         mapSize = Math.max(0, Math.min(MAP_SIZES.length - 1, n));
         tour.style.setProperty("--map-w", MAP_SIZES[mapSize] + "px");
-        zoomKeys.forEach((b) => (b.disabled = Number(b.dataset.step) > 0 ? mapSize === MAP_SIZES.length - 1 : mapSize === 0));
+        zoomKeys.forEach(
+            (b) => (b.disabled = Number(b.dataset.step) > 0 ? mapSize === MAP_SIZES.length - 1 : mapSize === 0),
+        );
         try {
             localStorage.setItem("muse-map-size", String(mapSize));
         } catch {}
@@ -6580,7 +6578,8 @@
                 }
         // phones stand a little closer, so the plan fills more of the narrow frame; larger
         // screens a little further back, so the model sits with more air around it
-        const r = (aspect < 1.2 ? Math.max(fit * 1.1, need * 1.04) : fit * 1.1) * ov.dist * (innerWidth <= 700 ? 0.86 : 1.1);
+        const r =
+            (aspect < 1.2 ? Math.max(fit * 1.1, need * 1.04) : fit * 1.1) * ov.dist * (innerWidth <= 700 ? 0.86 : 1.1);
         return new T.Vector3(
             CENTER.x + Math.sin(ov.yaw) * c * r,
             Math.sin(ov.pitch) * r,
@@ -6854,7 +6853,9 @@
         // narrow screen; tablets and desktops keep the 3D model. Rotating or resizing across
         // that width switches the view too, unless the visitor has picked one.
         const phoneQuery = matchMedia("(max-width: 700px)");
-        setView(params.get("view") === "plan" || (phoneQuery.matches && params.get("view") !== "model") ? "plan" : "model");
+        setView(
+            params.get("view") === "plan" || (phoneQuery.matches && params.get("view") !== "model") ? "plan" : "model",
+        );
         phoneQuery.addEventListener("change", (e) => {
             if (!viewPicked && !params.get("view")) setView(e.matches ? "plan" : "model");
         });

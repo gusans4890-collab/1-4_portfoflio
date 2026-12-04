@@ -4710,12 +4710,22 @@
     }
     const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
     const shortest = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
-    // On the guided walk every turn goes clockwise (yaw decreasing, seen from above);
-    // only a nudge of under ~10° the other way is taken directly.
+    // Turning to face a work. A small turn takes the short way round. A big one (turning to
+    // the opposite wall) swings past the room's own far wall rather than out through its
+    // opening toward the hall: of the two ways round, take the one whose halfway gaze
+    // points away from the crossing at the centre of the museum.
     const turnTo = (from, to) => {
-        // Always the short way round, so the gaze never reverses mid-turn.
         const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-        return from + d;
+        if (Math.abs(d) < 2.1) return from + d;
+        const alt = d > 0 ? d - Math.PI * 2 : d + Math.PI * 2;
+        const awayX = pos.x - J.x,
+            awayZ = pos.z - J.z;
+        // gaze for a yaw is (-sin, -cos); score how far each halfway gaze faces away from J
+        const facing = (dd) => {
+            const m = from + dd / 2;
+            return -Math.sin(m) * awayX - Math.cos(m) * awayZ;
+        };
+        return from + (facing(alt) > facing(d) ? alt : d);
     };
     const yawTo = (dx, dz) => Math.atan2(-dx, -dz);
     const raycaster = new T.Raycaster();
@@ -5221,7 +5231,6 @@
         }
         if (result?.theater) return toggleTheaterSound();
         if (result?.bench) {
-            showToast("자동 관람을 시작합니다", 1200);
             setTimeout(() => {
                 if (mode === "tour" && !cinema) startCinema();
             }, 900);
@@ -5523,6 +5532,12 @@
         autoButton.textContent = "■ 관람 멈추기";
         ring.visible = false;
         tip.classList.remove("is-on");
+        // A welcome in the subtitle bar in place of the floor-sign notice, before the walk.
+        clearTimeout(toastTimer);
+        toast.classList.remove("is-on");
+        title("Welcome", "MUSE 디자인 미술관에 오신 것을 환영합니다", "천천히 둘러보시길 바랍니다");
+        await hold(3600, token);
+        if (cinema !== token) return;
         let step = Math.max(0, ORDER.indexOf(roomAt(pos.x, pos.z)));
         let i = ORDER[step];
         while (cinema === token) {
@@ -5881,7 +5896,9 @@
             }
             if (g.strafe || g.linear) {
                 // Sideways glides and push-ins: the gaze is tied to progress, square at arrival.
-                const y1 = turnTo(g.from.yaw, toYaw);
+                // the way round is chosen once, so it can't flip as the camera moves
+                if (g.y1 === undefined) g.y1 = turnTo(g.from.yaw, toYaw);
+                const y1 = g.y1;
                 yaw = g.from.yaw + (y1 - g.from.yaw) * k;
                 pitch = g.from.pitch + (toPitch - g.from.pitch) * k;
             } else if (g.to.yaw != null && (remaining <= 1.8 || g.length <= 1.5)) {
@@ -5960,6 +5977,7 @@
             if (theaterFilm && !theaterFilm.paused && theaterFilm.readyState >= 2)
                 tintTheater(averageColor(theaterFilm));
         }
+        dimNeighbours(dt);
         if (!dialog.open) renderer.render(scene, camera);
         placeSite();
         drawMap();
@@ -5967,6 +5985,31 @@
     }
     function wake() {
         if (!raf && mode !== "closed" && built) raf = requestAnimationFrame(frame);
+    }
+    // Guided walk: while one work is being shown, the works around it sink a little into
+    // shadow, fading slowly so the eye isn't pulled; they come back as the walk moves on.
+    const DIM_TO = 0.45;
+    const BASE_SCREEN = new T.Color("#f2f2f2"),
+        BASE_PRINT = new T.Color("#ffffff");
+    function dimNeighbours(dt) {
+        const focus = cinema ? glide?.art || focusArt : null;
+        const k = 1 - Math.exp(-dt * 2.2);
+        for (const a of arts) {
+            const target = focus && a !== focus ? DIM_TO : 1;
+            const d = a.dim ?? 1;
+            if (d === target) continue;
+            a.dim = Math.abs(target - d) < 0.003 ? target : d + (target - d) * k;
+            const m = a.picture.material;
+            if (m.map) m.color.copy(a.screen ? BASE_SCREEN : BASE_PRINT).multiplyScalar(a.dim);
+            if (a.glow) {
+                a.glowBase ??= a.glow.material.opacity;
+                a.glow.material.opacity = a.glowBase * a.dim;
+            }
+            if (a.mirror) {
+                a.mirrorBase ??= a.mirror.material.color.clone();
+                a.mirror.material.color.copy(a.mirrorBase).multiplyScalar(a.dim);
+            }
+        }
     }
     function resize() {
         if (!built || mode === "closed") return;

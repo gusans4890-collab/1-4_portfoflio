@@ -5773,6 +5773,7 @@
                 if (w.kind === "video" && w.src) playArt(art, { sound: false });
                 await hold(ms, token);
                 if (filmArt === art) stopFilm();
+                if (h === halls[2] && w.slug === "team") break;
             }
             // Pause at the wall texts too: the motto, and the AI credits.
             const feature = WALL_TEXTS[i];

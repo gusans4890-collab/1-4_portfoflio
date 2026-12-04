@@ -6149,7 +6149,7 @@
         plinth.userData.model = true;
         const goldLine = new T.MeshBasicMaterial({ color: "#f3d59c", toneMapped: false });
         const pw = W + 1.2,
-            pd = D - THEATER.z0 + 1.2;
+            pd = D - NORTH_EDGE + 1.2; // whole site, garden included: matches CENTER
         const slab = new T.Mesh(
             new T.BoxGeometry(pw, 0.8, pd),
             material({ color: "#020202", roughness: 0.6, metalness: 0, envMapIntensity: 0.12 }),

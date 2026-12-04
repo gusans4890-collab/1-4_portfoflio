@@ -4849,6 +4849,7 @@
                 duration,
                 linear: !!opts.linear,
                 strafe: !!opts.strafe,
+                turn: opts.turn,
                 art,
                 resolve,
             };
@@ -5555,6 +5556,19 @@
                 const sameWall = prev && prev.normal[0] === art.normal[0] && prev.normal[1] === art.normal[1];
                 // The shorts room moves a little briskly: twelve works, each short.
                 const brisk = h === halls[3] ? 1.3 : 1;
+                // Shorts room, crossing to the opposite row, and the Motion Hall after the team
+                // project: turn to the right on the spot first, then walk over.
+                const turnRight =
+                    prev && !sameWall && (h === halls[3] || (h === halls[2] && prev.s.work.slug === "team"));
+                if (turnRight) {
+                    await moveTo(pos.x, pos.z, yawTo(art.x - pos.x, art.z - pos.z), 0, null, {
+                        exact: true,
+                        strafe: true,
+                        turn: "right",
+                        duration: 1700,
+                    });
+                    if (cinema !== token) break;
+                }
                 await approach(
                     art,
                     sameWall
@@ -5897,7 +5911,12 @@
             if (g.strafe || g.linear) {
                 // Sideways glides and push-ins: the gaze is tied to progress, square at arrival.
                 // the way round is chosen once, so it can't flip as the camera moves
-                if (g.y1 === undefined) g.y1 = turnTo(g.from.yaw, toYaw);
+                if (g.y1 === undefined)
+                    g.y1 =
+                        g.turn === "right"
+                            ? // clockwise from above: yaw only decreases
+                              g.from.yaw - ((((g.from.yaw - toYaw) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
+                            : turnTo(g.from.yaw, toYaw);
                 const y1 = g.y1;
                 yaw = g.from.yaw + (y1 - g.from.yaw) * k;
                 pitch = g.from.pitch + (toPitch - g.from.pitch) * k;

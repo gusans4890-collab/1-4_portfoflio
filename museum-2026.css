@@ -34,7 +34,7 @@ html.embedded-gallery body {
     gap: 12px;
     margin: 0;
     color: var(--m-brass);
-    font: 500 11px/1 var(--m-sans);
+    font: 500 12.5px/1 var(--m-sans);
     letter-spacing: 0.28em;
     text-transform: uppercase;
 }
@@ -58,7 +58,7 @@ html.embedded-gallery body {
 #museum .atlas-title > p:last-child,
 #viewTitle {
     color: var(--m-mute);
-    font: 400 12px/1.6 var(--m-sans);
+    font: 400 18px/1.6 var(--m-sans);
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
@@ -75,7 +75,7 @@ html.embedded-gallery body {
     border: 1px solid var(--m-line);
     background: rgba(13, 12, 10, 0.55);
     color: var(--m-ivory);
-    font: 500 11px/1 var(--m-sans);
+    font: 500 13px/1 var(--m-sans);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     backdrop-filter: blur(10px);
@@ -102,7 +102,7 @@ html.embedded-gallery body {
 #museum .walk-tools,
 #walkHint {
     color: var(--m-mute);
-    font: 400 11px/1.5 var(--m-sans);
+    font: 400 13px/1.5 var(--m-sans);
     letter-spacing: 0.08em;
 }
 
@@ -129,7 +129,7 @@ html.embedded-gallery body {
 .room-view .room-title small {
     margin-top: 6px;
     color: var(--m-mute) !important;
-    font: 400 11px/1.4 var(--m-sans) !important;
+    font: 400 13px/1.4 var(--m-sans) !important;
     letter-spacing: 0.2em !important;
     font-style: normal !important;
 }
@@ -145,7 +145,7 @@ html.embedded-gallery body {
     border: 1px solid var(--m-line) !important;
     background: transparent !important;
     color: var(--m-ivory) !important;
-    font: 500 11px/1 var(--m-sans) !important;
+    font: 500 13px/1 var(--m-sans) !important;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     transition:
@@ -168,7 +168,7 @@ html.embedded-gallery body {
 .room-view .room-help,
 .room-view .room-counter {
     color: var(--m-mute) !important;
-    font: 400 11px/1.5 var(--m-sans) !important;
+    font: 400 13px/1.5 var(--m-sans) !important;
     letter-spacing: 0.12em;
 }
 
@@ -293,7 +293,7 @@ body > dialog .detail-top {
     border-color: var(--m-line) !important;
     background: transparent !important;
     color: var(--m-mute);
-    font: 500 11px/1 var(--m-sans);
+    font: 500 12.5px/1 var(--m-sans);
     letter-spacing: 0.22em;
     text-transform: uppercase;
 }
@@ -332,7 +332,7 @@ body > dialog .slides-bar a {
     border: 1px solid var(--m-line) !important;
     background: transparent !important;
     color: var(--m-ivory) !important;
-    font: 500 11px/1 var(--m-sans) !important;
+    font: 500 13px/1 var(--m-sans) !important;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     text-decoration: none;
@@ -554,7 +554,7 @@ body > dialog::-webkit-scrollbar {
     border-radius: 999px;
     background: transparent;
     color: var(--m-ivory);
-    font: 500 10.5px/1 var(--m-sans);
+    font: 500 12px/1 var(--m-sans);
     letter-spacing: 0.1em;
     cursor: pointer;
     display: none;

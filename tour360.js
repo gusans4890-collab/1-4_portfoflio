@@ -5869,7 +5869,7 @@
         if (mode === "overview")
             // Wide: the model sits a little higher, clear of the bottom controls. Phones: centred
             // in the band between the title and the Enter bar, which is the middle of the screen.
-            camera.setViewOffset(w, h, innerWidth > 900 ? -w * 0.07 : 0, innerWidth <= 700 ? 0 : h * 0.1, w, h);
+            camera.setViewOffset(w, h, innerWidth > 900 ? -w * 0.07 : 0, innerWidth <= 700 ? 0 : h * 0.075, w, h);
         else camera.clearViewOffset();
         camera.updateProjectionMatrix();
         wake();
@@ -6314,10 +6314,9 @@
             const b = document.createElement("button");
             b.type = "button";
             b.className = "ov-label";
-            const n = i < 4 ? arts.filter((a) => a.s.hall === halls[i]).length : 0;
             b.innerHTML =
                 `<small>N° ${no(i)}</small><strong>${i < 4 ? TITLES[i] : "Screening Room"}</strong>` +
-                `<span>${i < 4 ? halls[i].name + " · " + n + " Works" : "상영관 · Portfolio Film"}</span>`;
+                `<span>${i < 4 ? halls[i].name : "상영관"}</span>`;
             b.setAttribute("aria-label", (i < 4 ? TITLES[i] : "Screening Room") + " 360도로 들어가기");
             b.onmouseenter = b.onfocus = () => (ov.hover = i);
             b.onmouseleave = b.onblur = () => (ov.hover = -2);
@@ -6332,10 +6331,9 @@
             const li = document.createElement("li");
             const b = document.createElement("button");
             b.type = "button";
-            const n = i < 4 ? arts.filter((a) => a.s.hall === halls[i]).length : 0;
             b.innerHTML =
                 `<i>${no(i)}</i><strong>${i < 4 ? TITLES[i] : "Screening Room"}</strong>` +
-                `<span>${i < 4 ? halls[i].name : "상영관"}</span><em>${i < 4 ? n + " works" : "film"}</em>`;
+                `<span>${i < 4 ? halls[i].name : "상영관"}</span>`;
             b.onmouseenter = b.onfocus = () => (ov.hover = i);
             b.onmouseleave = b.onblur = () => (ov.hover = -2);
             b.onclick = () => descend(i);

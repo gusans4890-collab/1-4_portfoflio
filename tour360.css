@@ -96,7 +96,7 @@ html.tour-open .museum-lock {
     align-items: center;
     gap: 12px;
     color: var(--m-brass, #c4a374);
-    font: 600 11px/1 var(--m-sans);
+    font: 600 12.5px/1 var(--m-sans);
     letter-spacing: 0.28em;
     text-transform: uppercase;
 }
@@ -115,7 +115,7 @@ html.tour-open .museum-lock {
 .tour-room small {
     display: block;
     margin-top: 10px;
-    font: 400 12px/1.4 var(--m-sans);
+    font: 400 14px/1.4 var(--m-sans);
     font-style: normal;
     letter-spacing: 0.18em;
     color: rgba(236, 230, 218, 0.7);
@@ -130,7 +130,7 @@ html.tour-open .museum-lock {
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     backdrop-filter: blur(14px) saturate(1.2);
     color: var(--m-ivory, #ece6da);
-    font: 600 12px/1 var(--m-sans);
+    font: 600 13px/1 var(--m-sans);
     letter-spacing: 0.06em;
     cursor: pointer;
     transition:
@@ -254,7 +254,7 @@ html.tour-open .museum-lock {
     letter-spacing: 0;
 }
 .tour-rooms button small {
-    font: 400 10px/1 var(--m-sans);
+    font: 400 12px/1 var(--m-sans);
     letter-spacing: 0.14em;
     opacity: 0.65;
 }
@@ -269,7 +269,7 @@ html.tour-open .museum-lock {
 }
 .tour-hint {
     color: rgba(236, 230, 218, 0.62);
-    font: 400 11px/1.5 var(--m-sans);
+    font: 400 13px/1.5 var(--m-sans);
     letter-spacing: 0.06em;
     white-space: pre;
     margin-right: 6px;
@@ -312,7 +312,7 @@ html.tour-open .museum-lock {
     font: 500 14px/1.3 var(--m-serif-kr, serif);
 }
 .tour-tip small {
-    font: 400 11px/1 var(--m-sans);
+    font: 400 13px/1 var(--m-sans);
     color: var(--m-brass, #c4a374);
     letter-spacing: 0.08em;
 }
@@ -347,7 +347,7 @@ html.tour-open .museum-lock {
 }
 .tour-caption small {
     color: var(--m-brass, #c4a374);
-    font: 600 10px/1 var(--m-sans);
+    font: 600 12px/1 var(--m-sans);
     letter-spacing: 0.3em;
     text-transform: uppercase;
 }
@@ -711,7 +711,7 @@ html.tour-open .museum-lock {
         align-items: center;
         gap: 5px;
         margin-top: 4px;
-        font: 600 9px/1 var(--m-sans);
+        font: 600 10px/1 var(--m-sans);
         letter-spacing: 0.08em;
         color: rgba(236, 230, 218, 0.85);
     }
@@ -780,7 +780,7 @@ html.tour-open .museum-lock {
 }
 .tour-read-hint {
     color: var(--m-brass, #c4a374);
-    font: 400 11px/1 var(--m-sans);
+    font: 400 13px/1 var(--m-sans);
     letter-spacing: 0.1em;
 }
 .tour-read button {
@@ -813,6 +813,8 @@ html.tour-open .museum-lock {
     pointer-events: none;
     z-index: 1;
 }
+/* Room signs: ivory gallery plaques with dark lettering and a brass hairline inside the
+   edge, so they read bright against the model rather than as dark glass. */
 .ov-label {
     position: absolute;
     left: 0;
@@ -820,41 +822,45 @@ html.tour-open .museum-lock {
     display: grid;
     justify-items: center;
     gap: 4px;
-    padding: 9px 14px 10px;
-    border: 1px solid rgba(196, 163, 116, 0.38);
-    border-radius: 10px;
-    background: rgba(12, 11, 9, 0.74);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--m-ivory, #ece6da);
+    padding: 9px 15px 10px;
+    border: 1px solid rgba(160, 128, 82, 0.55);
+    border-radius: 8px;
+    background: linear-gradient(180deg, #f6f0e4, #e6dac5);
+    color: #1d1914;
     text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    box-shadow:
+        inset 0 0 0 3px rgba(246, 240, 228, 0.9),
+        inset 0 0 0 4px rgba(176, 140, 88, 0.45),
+        0 10px 26px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(226, 200, 151, 0.18);
     cursor: pointer;
     pointer-events: auto;
     transition:
-        background-color 0.3s,
+        background 0.3s,
         border-color 0.3s,
+        box-shadow 0.3s,
         transform 0.1s linear;
 }
 #museum .ov-label small {
-    color: var(--m-brass, #c4a374);
-    font: 500 10px/1 var(--m-serif, serif);
+    color: #8c6a3c;
+    font: 600 11.5px/1 var(--m-serif, serif);
     letter-spacing: 0.32em;
 }
 #museum .ov-label strong {
     display: block;
     margin: 0;
-    font: 400 clamp(17px, 1.35vw, 21px)/1.05 var(--m-serif, "Cormorant Garamond", serif) !important;
+    font: 500 clamp(17px, 1.35vw, 21px)/1.05 var(--m-serif, "Cormorant Garamond", serif) !important;
     letter-spacing: 0.01em;
     text-transform: none;
     white-space: nowrap;
+    color: #1d1914;
 }
 #museum .ov-label span {
     position: relative;
     padding-top: 7px;
-    font: 300 10px/1 var(--m-serif-kr, serif);
+    font: 500 13px/1 var(--m-serif-kr, serif);
     letter-spacing: 0.18em;
-    color: rgba(236, 230, 218, 0.72);
+    color: #5a4c3c;
     white-space: nowrap;
 }
 #museum .ov-label span::before {
@@ -865,13 +871,18 @@ html.tour-open .museum-lock {
     width: 28px;
     height: 1px;
     margin-left: -14px;
-    background: var(--m-brass, #c4a374);
-    opacity: 0.8;
+    background: #a8844f;
+    opacity: 0.9;
 }
 .ov-label.is-hover,
 .ov-label:focus-visible {
-    background: rgba(28, 23, 17, 0.9);
-    border-color: var(--m-brass, #c4a374);
+    background: linear-gradient(100deg, #c9a66e, #e6cc9c 50%, #c9a66e);
+    border-color: #b8945f;
+    box-shadow:
+        inset 0 0 0 3px rgba(240, 222, 186, 0.6),
+        inset 0 0 0 4px rgba(120, 92, 52, 0.45),
+        0 12px 30px rgba(0, 0, 0, 0.45),
+        0 0 30px rgba(226, 200, 151, 0.4);
     outline: none;
 }
 
@@ -917,7 +928,7 @@ html.tour-open .museum-lock {
     margin: 0;
     padding: 0;
     list-style: none;
-    width: min(300px, 26vw);
+    width: min(360px, 28vw);
     border-top: 1px solid rgba(236, 230, 218, 0.14);
 }
 .ov-index li {
@@ -944,25 +955,25 @@ html.tour-open .museum-lock {
     grid-row: 1 / 3;
     align-self: center;
     color: var(--m-brass, #c4a374);
-    font: 500 12px/1 var(--m-serif, serif);
+    font: 500 14px/1 var(--m-serif, serif);
     font-style: normal;
     letter-spacing: 0.2em;
 }
 #museum .ov-index strong {
-    font: 400 20px/1 var(--m-serif, "Cormorant Garamond", serif) !important;
+    font: 400 26px/1 var(--m-serif, "Cormorant Garamond", serif) !important;
     letter-spacing: 0.005em;
 }
 .ov-index span {
     grid-column: 2;
-    font: 300 11px/1 var(--m-serif-kr, serif);
+    font: 400 16px/1 var(--m-serif-kr, serif);
     letter-spacing: 0.16em;
-    color: rgba(236, 230, 218, 0.62);
+    color: rgba(236, 230, 218, 0.78);
 }
 .ov-index em {
     grid-column: 3;
     grid-row: 1 / 3;
     align-self: center;
-    font: italic 300 14px/1 var(--m-serif, serif);
+    font: italic 300 18px/1 var(--m-serif, serif);
     color: rgba(236, 230, 218, 0.55);
 }
 .ov-index button.is-hover,
@@ -1017,7 +1028,7 @@ html.tour-open .museum-lock {
 }
 #museum .enter-tour {
     position: absolute;
-    right: clamp(22px, 4vw, 72px);
+    right: calc(clamp(22px, 4vw, 72px) + 16px);
     bottom: clamp(88px, 11vh, 110px);
     z-index: 3;
     width: min(264px, 24vw);
@@ -1073,7 +1084,7 @@ html.tour-open .museum-lock {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 700 10.5px/1 var(--m-sans, "Pretendard", sans-serif);
+    font: 700 11.5px/1 var(--m-sans, "Pretendard", sans-serif);
     letter-spacing: 0.24em;
     text-transform: uppercase;
 }

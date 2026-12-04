@@ -88,6 +88,10 @@
         else target.scrollIntoView({ behavior: immediate || reduce ? "instant" : "smooth" });
     };
     const frameEl = $(".ex-frame");
+    const frameTop = () => {
+        const section = frameEl.parentElement;
+        return section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop);
+    };
     document.addEventListener("click", (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
         const a = e.target.closest("a");
@@ -97,14 +101,14 @@
         if (a.target === "exhibitionFrame") {
             const room = a.getAttribute("href");
             $$(".ex-rooms a").forEach((r) => r.classList.toggle("is-active", r.getAttribute("href") === room));
-            goTo(frameEl);
+            goTo(frameTop());
             return;
         }
         const href = a.getAttribute("href") || "";
         if (!href.startsWith("#") || a.target) return;
         const id = href.slice(1);
         // "Museum" and "Enter" land on the floor plan itself, not on its heading.
-        const t = id === "top" || id === "" ? 0 : id === "exhibition" ? frameEl : document.getElementById(id);
+        const t = id === "top" || id === "" ? 0 : id === "exhibition" ? frameTop() : document.getElementById(id);
         if (t === null) return;
         e.preventDefault();
         goTo(t);
@@ -119,8 +123,12 @@
         root.classList.toggle("museum-hold", on);
         if (on) {
             if (lenis)
-                lenis.scrollTo(frameEl, { duration: 0.8, force: true, onComplete: () => museumHold && lenis.stop() });
-            else frameEl.scrollIntoView({ behavior: reduce ? "instant" : "smooth" });
+                lenis.scrollTo(frameTop(), {
+                    duration: 0.8,
+                    force: true,
+                    onComplete: () => museumHold && lenis.stop(),
+                });
+            else goTo(frameTop());
         } else lenis?.start();
     }
     addEventListener("message", (e) => {
@@ -226,7 +234,7 @@
         const id =
             hall || hash === "projects" || hash === "experience" ? "exhibition" : hash === "about" ? "studio" : hash;
         const node = id && document.getElementById(id);
-        if (node) goTo(id === "exhibition" ? frameEl : node, true);
+        if (node) goTo(id === "exhibition" ? frameTop() : node, true);
     }
 
     // ------------------------------------------------------------------ pointer + magnetic

@@ -1675,15 +1675,24 @@ html.museum-hold body {
     .facade-arch {
         top: 50%;
         bottom: auto;
-        width: min(94vw, 420px);
+        width: min(102vw, 460px);
         height: auto;
         aspect-ratio: 400 / 560;
         transform: none;
         translate: -50% -47%;
     }
+    .facade-title {
+        font-size: clamp(88px, 16vw, 220px);
+    }
+    .facade-sub {
+        font-size: clamp(20px, 2.25vw, 32px);
+    }
+    .facade-kr {
+        font-size: 18px;
+    }
     .facade-copy .kicker {
         gap: 10px;
-        font-size: 12.5px;
+        font-size: 12px;
         letter-spacing: 0.22em;
     }
     .facade-copy .kicker i {
@@ -1691,12 +1700,15 @@ html.museum-hold body {
     }
     .facade-place {
         white-space: nowrap;
-        font-size: 11.5px;
+        font-size: 10.5px;
         letter-spacing: 0.08em;
     }
     .facade-foot {
         bottom: 22px;
-        font-size: 12px;
+        font-size: 11px;
+    }
+    .facade-foot .facts b {
+        font-size: 30px;
     }
 
     .section-head {

@@ -1529,11 +1529,19 @@
         const kind = s.work.kind === "video" ? "Moving image" : s.work.kind === "website" ? "Website" : "Print";
         const tex = textTexture(
             [
-                { text: s.work.name, font: '600 84px "Noto Serif KR", serif', x: 44, y: 130 },
+                // media stands: centred in the label; wall labels: set flush left
+                {
+                    text: s.work.name,
+                    font: '600 84px "Noto Serif KR", serif',
+                    x: s.kiosk ? 512 : 44,
+                    y: 130,
+                    align: s.kiosk ? "center" : undefined,
+                },
                 {
                     text: (s.work.room || "웹") + "  ·  " + kind,
                     font: '500 46px "Pretendard", sans-serif',
-                    x: 48,
+                    align: s.kiosk ? "center" : undefined,
+                    x: s.kiosk ? 512 : 48,
                     y: 228,
                     alpha: 0.72,
                     spacing: "5px",

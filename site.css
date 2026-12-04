@@ -689,6 +689,41 @@ html.menu-open body {
     gap: 12px;
     color: var(--fg);
 }
+/* Scroll cue: the word, and a hairline with light running down it. */
+.scroll-cue {
+    gap: 14px;
+}
+.scroll-cue .enter-text {
+    font: 500 12px/1 var(--sans);
+    letter-spacing: 0.42em;
+    margin-right: -0.42em;
+    text-transform: uppercase;
+    color: var(--brass-hi);
+}
+.cue-line {
+    position: relative;
+    width: 1px;
+    height: 64px;
+    overflow: hidden;
+    background: rgba(196, 163, 116, 0.22);
+}
+.cue-line i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 45%;
+    background: linear-gradient(rgba(226, 200, 151, 0), var(--brass-hi));
+    animation: cue-run 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes cue-run {
+    0% {
+        transform: translateY(-100%);
+    }
+    100% {
+        transform: translateY(230%);
+    }
+}
 .enter-ring {
     width: 64px;
     height: 64px;
@@ -1441,7 +1476,8 @@ html:not(.js) .screen-title {
         scroll-behavior: auto;
     }
     .grain,
-    .enter-ring i {
+    .enter-ring i,
+    .cue-line i {
         animation: none;
     }
     *,
@@ -1628,8 +1664,8 @@ html.museum-hold body {
     }
     .facade-place {
         white-space: nowrap;
-        font-size: 12px;
-        letter-spacing: 0.14em;
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
     }
     .facade-foot {
         bottom: 22px;

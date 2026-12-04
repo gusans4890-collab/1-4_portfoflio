@@ -2,9 +2,9 @@
    Loaded last; restyles the floor-plan overlay, room interiors and work detail
    without changing their structure or behaviour. */
 :root {
-    --m-bg: #0d0c0a;
+    --m-bg: #121110;
     --m-ivory: #ece6da;
-    --m-mute: #8c8579;
+    --m-mute: #a39b8e;
     --m-line: rgba(236, 230, 218, 0.14);
     --m-brass: #c4a374;
     --m-serif: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
@@ -374,6 +374,69 @@ body > dialog .detail-links {
         min-height: 36px;
         padding: 0 12px;
     }
+    /* One row along the bottom: zoom and "⋯" on the left, auto-tour on the right,
+       clear of the Enter bar above. Less-used controls unfold on a row above. */
+    #museum .room-controls {
+        left: 12px;
+        right: 118px;
+        bottom: 15px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+    #museum .walk-tools {
+        right: 12px;
+        bottom: 15px;
+    }
+    #museum .room-controls .is-extra {
+        display: none;
+        order: -1;
+    }
+    /* Unfolded, the extra row uses the full width (one line), and the Enter bar
+       steps up out of its way. */
+    #museum .room-controls.is-open {
+        right: 12px;
+    }
+    #museum .enter-tour {
+        transition:
+            bottom 0.35s ease,
+            box-shadow 0.6s;
+    }
+    #museum:has(.room-controls.is-open) .enter-tour {
+        bottom: 128px;
+    }
+    #museum .room-controls.is-open .is-extra {
+        display: inline-flex;
+        align-items: center;
+        animation: plan-more-in 0.3s ease both;
+    }
+    #museum .room-controls.is-open::before {
+        content: "";
+        order: 0;
+        flex-basis: 100%;
+        height: 0;
+    }
+    #museum .room-controls button.plan-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        padding: 0;
+        font-size: 18px;
+        letter-spacing: 0;
+    }
+}
+/* The "⋯" button exists only on phones. */
+#museum .room-controls .plan-more {
+    display: none;
+}
+@keyframes plan-more-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+@media (max-width: 700px) {
     body > dialog {
         width: 100vw !important;
         max-width: 100vw !important;

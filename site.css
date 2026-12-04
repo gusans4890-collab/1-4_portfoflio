@@ -6,10 +6,10 @@
     --serif-kr: "Noto Serif KR", "Cormorant Garamond", serif;
     --sans: "Pretendard", "Pretendard Variable", -apple-system, "Malgun Gothic", sans-serif;
     --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-    --bg: #0b0a08;
-    --bg-2: #110f0c;
+    --bg: #121110;
+    --bg-2: #181614;
     --fg: #ece6da;
-    --mute: #8c8579;
+    --mute: #a39b8e;
     --line: rgba(236, 230, 218, 0.12);
     --brass: #c4a374;
     --brass-hi: #e2c897;
@@ -40,9 +40,13 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--fg);
-    font: 400 15px/1.65 var(--sans);
+    font: 400 17px/1.7 var(--sans);
     letter-spacing: -0.005em;
     overflow-x: clip;
+    /* Korean breaks between words, never mid-word, and avoids a lone last word. */
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
 }
 a {
     color: inherit;
@@ -83,7 +87,9 @@ video {
 
 .grain {
     position: fixed;
-    inset: -50%;
+    /* The grain shifts at most 3% of its size, so a 10% overhang hides every edge;
+       a smaller layer is far cheaper to composite than one four times the screen. */
+    inset: -10%;
     z-index: 150;
     pointer-events: none;
     opacity: 0.05;
@@ -117,7 +123,7 @@ video {
     align-items: center;
     gap: 14px;
     color: var(--brass);
-    font: 600 11px/1 var(--sans);
+    font: 600 13px/1 var(--sans);
     letter-spacing: 0.28em;
     text-transform: uppercase;
 }
@@ -148,9 +154,14 @@ video {
     margin-bottom: -0.2em;
     vertical-align: top;
 }
+/* line breaks that only apply on phones */
+.mb {
+    display: none;
+}
 .lede {
     margin: 0;
-    max-width: 30em;
+    max-width: 37em;
+    font-size: clamp(19px, 1.45vw, 22px);
     color: var(--mute);
     word-break: keep-all;
 }
@@ -169,7 +180,8 @@ video {
 .loader {
     display: none;
 }
-.js:not(.intro-seen) .loader {
+/* Shown on every arrival until the page and the embedded museum have loaded. */
+.js .loader {
     position: fixed;
     inset: 0;
     z-index: 180;
@@ -181,22 +193,62 @@ video {
     background: var(--bg);
     color: var(--fg);
 }
-.loader-word {
-    display: flex;
-    gap: 0.2em;
-    padding-left: 0.2em;
-    font: 300 clamp(72px, 13vw, 200px)/0.9 var(--serif);
-    letter-spacing: 0.02em;
-    overflow: hidden;
+/* At 100% the loader's backdrop becomes two halves that part like doors. */
+.js .loader.is-parting {
+    background: transparent;
 }
-.loader-word span {
-    display: inline-block;
+.loader-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: 50.5%;
+    background: var(--bg);
 }
+.loader-panel--top {
+    top: 0;
+}
+.loader-panel--bottom {
+    bottom: 0;
+}
+/* The percentage, filling the screen: the one thing on view while loading. */
+/* The figure itself sits dead centre; the % hangs off its right edge, outside the
+   centring, so the number stays centred whether it has one digit or three. */
+.loader-count {
+    position: relative;
+    padding: 0.12em 0;
+    font: 300 clamp(64px, 12vw, 168px)/1.1 var(--serif);
+    letter-spacing: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--fg);
+}
+.loader-num {
+    display: block;
+    text-align: center;
+}
+.loader-count small {
+    position: absolute;
+    left: calc(100% + 0.08em);
+    bottom: 0.78em;
+    font-size: 0.36em;
+    line-height: 1;
+    color: var(--brass);
+}
+/* Progress bar: a faint track, filled in brass from the left as loading advances. */
 .loader-rule {
-    width: 120px;
+    position: relative;
+    width: min(420px, 70vw);
     height: 1px;
-    background: var(--brass);
+    background: rgba(196, 163, 116, 0.22);
     transform-origin: center;
+}
+.loader-rule::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--brass);
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0.01));
 }
 .loader-meta {
     position: absolute;
@@ -209,10 +261,6 @@ video {
     letter-spacing: 0.26em;
     text-transform: uppercase;
     color: var(--mute);
-}
-.loader-count {
-    font-variant-numeric: tabular-nums;
-    color: var(--brass);
 }
 
 /* ---------------- top bar ---------------- */
@@ -240,7 +288,7 @@ video {
     z-index: -1;
     opacity: 0;
     transition: opacity 0.6s;
-    background: linear-gradient(rgba(11, 10, 8, 0.86), rgba(11, 10, 8, 0.55));
+    background: linear-gradient(rgba(18, 17, 16, 0.86), rgba(18, 17, 16, 0.55));
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--line);
@@ -267,7 +315,7 @@ video {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 400 22px/1 var(--serif);
+    font: 400 26px/1 var(--serif);
     letter-spacing: 0.34em;
 }
 .mark i {
@@ -279,7 +327,7 @@ video {
 .bar-nav {
     display: flex;
     gap: clamp(18px, 2.6vw, 44px);
-    font-size: 11.5px;
+    font-size: 12.5px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
 }
@@ -316,7 +364,7 @@ video {
     border: 1px solid var(--brass-line);
     border-radius: 999px;
     color: var(--brass-hi);
-    font: 600 11.5px/1 var(--sans);
+    font: 600 13.5px/1 var(--sans);
     letter-spacing: 0.14em;
     transition:
         background-color 0.4s,
@@ -328,13 +376,162 @@ video {
     color: var(--bg);
     border-color: var(--brass);
 }
+/* ---------------- menu: three-line button + drop-down panel (narrow screens) ---------------- */
+.bar-menu {
+    display: none;
+    justify-self: end;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    cursor: pointer;
+    pointer-events: auto;
+}
+.bar-menu svg {
+    width: 26px;
+    height: 26px;
+}
+.bar-menu-line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+        transform 0.3s var(--ease),
+        opacity 0.2s;
+}
+.bar-menu[aria-expanded="true"] .bar-menu-line--top {
+    transform: translateY(5.5px) rotate(45deg);
+}
+.bar-menu[aria-expanded="true"] .bar-menu-line--mid {
+    opacity: 0;
+}
+.bar-menu[aria-expanded="true"] .bar-menu-line--bottom {
+    transform: translateY(-5.5px) rotate(-45deg);
+}
+.menu-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--bar-h, 72px) + 8px) 0 max(32px, env(safe-area-inset-bottom));
+    background: radial-gradient(ellipse at 100% 0%, #25211b 0%, #121110 60%);
+    color: var(--fg);
+}
+.menu-panel[hidden] {
+    display: none;
+}
+.menu-panel > nav {
+    width: min(calc(100% - 2 * var(--pad)), 560px);
+    margin-inline: auto;
+    padding-block: 24px 12px;
+    border-top: 1px solid var(--brass-line);
+}
+.menu-panel > nav::before {
+    content: "MUSE / EXPLORE";
+    display: block;
+    margin-bottom: 10px;
+    color: var(--brass);
+    font: 600 12px/1 var(--sans);
+    letter-spacing: 0.2em;
+    text-align: center;
+}
+/* Centred: the English name large, the Korean beneath it, a hairline between rows. */
+.menu-panel-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 84px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(236, 230, 218, 0.1);
+    font: 300 clamp(30px, 8.5vw, 42px)/1 var(--serif);
+    color: var(--fg);
+    text-align: center;
+    animation: menu-in 0.5s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+    transition: color 0.25s;
+}
+.menu-panel-link small {
+    font: 400 13px/1 var(--sans);
+    letter-spacing: 0.16em;
+    color: var(--mute);
+}
+.menu-panel-link:hover,
+.menu-panel-link:focus-visible,
+.menu-panel-link.is-current {
+    color: var(--brass-hi);
+}
+/* The entrance, moved into the menu on narrow screens. */
+.menu-panel-enter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    margin-top: 28px;
+    border: 1px solid var(--brass);
+    border-radius: 999px;
+    background: var(--brass);
+    color: var(--bg);
+    font: 600 15px/1 var(--sans);
+    letter-spacing: 0.14em;
+    animation: menu-in 0.5s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+.menu-panel-enter::after {
+    content: "→";
+    letter-spacing: 0;
+}
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+html.menu-open,
+html.menu-open body {
+    overflow: hidden;
+}
+/* While the menu is open the bar stays in place, solid, above the panel. */
+.menu-open .bar {
+    transform: none;
+    opacity: 1;
+}
+.menu-open .bar a {
+    pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+    .menu-panel-link {
+        animation: none;
+    }
+    .bar-menu-line,
+    .menu-panel-link::after {
+        transition: none;
+    }
+}
 @media (max-width: 900px) {
+    /* Narrow screens: just the mark and the menu button; the entrance lives in the menu. */
     .bar {
-        grid-template-columns: auto 1fr;
+        grid-template-columns: 1fr auto;
         padding: 14px var(--pad);
     }
-    .bar-nav {
+    .bar-nav,
+    .bar-enter {
         display: none;
+    }
+    .bar-menu {
+        display: inline-flex;
+    }
+}
+@media (min-width: 901px) {
+    .menu-panel {
+        display: none !important;
     }
 }
 
@@ -444,8 +641,8 @@ video {
 }
 .facade-kr {
     margin: 12px 0 0;
-    font: 300 13px/1 var(--serif-kr);
-    letter-spacing: 0.32em;
+    font: 300 19px/1 var(--serif-kr);
+    letter-spacing: 0.3em;
     color: var(--mute);
 }
 .facade-foot {
@@ -457,7 +654,7 @@ video {
     grid-template-columns: 1fr auto 1fr;
     align-items: end;
     gap: 20px;
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--mute);
@@ -472,7 +669,7 @@ video {
     gap: 6px;
 }
 .facts b {
-    font: 300 30px/1 var(--serif);
+    font: 300 34px/1 var(--serif);
     letter-spacing: 0;
     color: var(--fg);
 }
@@ -515,7 +712,7 @@ video {
     color: var(--bg);
 }
 .enter-text {
-    font: 600 11px/1 var(--sans);
+    font: 600 13px/1 var(--sans);
     letter-spacing: 0.24em;
 }
 @keyframes drift {
@@ -567,7 +764,7 @@ video {
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--glass);
-    font: 500 11.5px/1 var(--sans);
+    font: 500 13.5px/1 var(--sans);
     letter-spacing: 0.1em;
     color: rgba(236, 230, 218, 0.82);
     transition:
@@ -586,7 +783,18 @@ video {
 }
 .ex-frame {
     position: relative;
-    will-change: clip-path;
+    will-change: transform;
+}
+/* Dims the plan as it arrives: a black veil faded out on scroll, much cheaper than a
+   brightness filter, which would re-process the live 3D view every frame. */
+.ex-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #000;
+    opacity: var(--dim, 0);
 }
 .ex-frame::after {
     content: "";
@@ -605,126 +813,194 @@ video {
     background: var(--bg);
 }
 
-/* ---------------- rooms ---------------- */
+/* ---------------- rooms ----------------
+   The picture holds still on the left; each room's text rises past it on the right,
+   and the picture changes as each one reaches the middle of the screen. */
 .rooms {
-    padding: clamp(110px, 18vh, 200px) 0 clamp(90px, 14vh, 160px);
+    padding: clamp(110px, 18vh, 200px) 0 clamp(60px, 10vh, 120px);
 }
-.room-grid {
+/* Proportioned like the Marshall product rows: a 1200px measure, a near-square picture
+   (663 : 680) and a narrower text column beside it. */
+.room-scroll {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(12px, 1.4vw, 22px);
+    grid-template-columns: minmax(0, 663fr) minmax(0, 427fr);
+    gap: clamp(32px, 7.5vw, 110px);
+    max-width: calc(1200px + var(--pad) * 2);
+    margin: 0 auto;
     padding: 0 var(--pad);
 }
-.room-card {
+.room-stage {
+    position: sticky;
+    /* centred below the header once pinned (the picture is at most 680px tall) */
+    top: max(84px, calc(50svh + 32px - 340px));
+    align-self: start;
+}
+/* A gallery wall: warm light falls from above onto pale ivory plaster. */
+.room-stage-frame {
     position: relative;
-    grid-column: span 2;
-    aspect-ratio: 4 / 3;
+    /* near-square, and never taller than the screen below the header */
+    width: min(100%, calc((100svh - 140px) * 663 / 680));
+    aspect-ratio: 663 / 680;
     overflow: hidden;
-    border-radius: 4px;
-    border: 1px solid var(--line);
-    background: var(--bg-2);
-    isolation: isolate;
-    transition: border-color 0.6s var(--ease);
+    border-radius: 18px;
+    border: 1px solid rgba(236, 230, 218, 0.18);
+    background:
+        radial-gradient(ellipse 60% 50% at 50% 16%, rgba(255, 252, 245, 0.9), transparent 72%),
+        linear-gradient(180deg, #ece6db, #d9d1c3);
 }
-.room-card:nth-child(4),
-.room-card:nth-child(5) {
-    grid-column: span 3;
-    aspect-ratio: 16 / 8;
-}
-.room-card figure {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    z-index: -1;
-}
-.room-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: saturate(0.85) brightness(0.82);
-    transform: scale(1.08);
-    transition:
-        transform 1.4s var(--ease),
-        filter 1s var(--ease);
-}
-.room-card::after {
+.room-stage-frame::before {
+    /* the spotlight's hard edge on the wall */
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba(11, 10, 8, 0.1) 35%, rgba(11, 10, 8, 0.82));
+    left: 50%;
+    top: -12%;
+    width: 70%;
+    height: 70%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 246, 225, 0.45), transparent);
+    pointer-events: none;
 }
-.room-card:hover {
-    border-color: var(--brass-line);
+/* The work hangs whole at its own proportions in a dark frame with a fine brass inner edge,
+   and is only ever shown smaller than its file, never stretched. */
+.room-stage-frame img {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: auto;
+    height: auto;
+    max-width: 76%;
+    max-height: 70%;
+    translate: -50% -50%;
+    padding: 14px;
+    background: linear-gradient(145deg, #2b2621, #12100e 60%, #1d1915);
+    outline: 1px solid rgba(196, 163, 116, 0.5);
+    outline-offset: -11px;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 36px 70px -26px rgba(50, 36, 20, 0.6),
+        0 14px 26px -14px rgba(50, 36, 20, 0.5);
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+        opacity 0.9s var(--ease),
+        transform 1.6s var(--ease);
 }
-.room-card:hover img {
+.room-stage-frame img.is-active {
+    opacity: 1;
     transform: scale(1);
-    filter: saturate(1) brightness(1);
 }
-.rc-no {
+.room-stage-title {
+    position: absolute;
+    right: 24px;
+    bottom: 30px;
+    max-width: 55%;
+    text-align: right;
+    font: italic 400 17px/1.3 var(--serif);
+    letter-spacing: 0.02em;
+    color: rgba(40, 33, 24, 0.72);
+}
+.room-stage-count {
     position: absolute;
     left: 22px;
-    top: 20px;
-    font: 600 10.5px/1 var(--sans);
+    bottom: 22px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(40, 33, 24, 0.14);
+    background: rgba(255, 252, 245, 0.55);
+    font: 500 13px/1 var(--sans);
+    letter-spacing: 0.12em;
+    color: rgba(40, 33, 24, 0.6);
+}
+.room-stage-count b {
+    font-weight: 600;
+    color: #1e1a15;
+}
+.room-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.room-step {
+    min-height: 82svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    opacity: 0.28;
+    transition: opacity 0.45s var(--ease);
+}
+.room-step.is-active {
+    opacity: 1;
+}
+.rs-no {
+    font: 600 12.5px/1 var(--sans);
     letter-spacing: 0.3em;
     color: var(--brass);
 }
-.rc-body {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
-    display: grid;
-    justify-items: start;
-    gap: 12px;
-    padding: 18px 20px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+.room-step h3 {
+    margin: 4px 0 0;
+    font: 400 clamp(34px, 3.4vw, 52px)/1.05 var(--serif);
+    letter-spacing: -0.01em;
+    color: var(--fg);
 }
-.rc-body strong {
-    font: 400 clamp(24px, 2.2vw, 34px)/1 var(--serif);
-    letter-spacing: 0.01em;
+.room-step small {
+    font: 500 17px/1 var(--sans);
+    letter-spacing: 0.08em;
+    color: var(--brass-hi);
 }
-.rc-body i {
-    width: 34px;
+.room-step i {
+    width: 44px;
     height: 1px;
-    background: var(--brass);
-    transition: width 0.7s var(--ease);
+    margin: 6px 0;
+    background: var(--brass-line);
 }
-.room-card:hover .rc-body i {
-    width: 70px;
-}
-.rc-body small {
-    font: 400 11px/1 var(--sans);
-    letter-spacing: 0.14em;
-    color: rgba(236, 230, 218, 0.7);
+.room-step p {
+    margin: 0;
+    max-width: none;
+    font-size: clamp(19px, 1.5vw, 22px);
+    line-height: 1.8;
+    color: var(--mute);
 }
 @media (max-width: 900px) {
-    .room-grid {
-        grid-template-columns: 1fr 1fr;
+    /* One column: the picture pins under the header, the text scrolls up beneath it. */
+    .room-scroll {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
-    .room-card,
-    .room-card:nth-child(4),
-    .room-card:nth-child(5) {
-        grid-column: span 1;
-        aspect-ratio: 4 / 3;
+    .room-stage {
+        top: 0;
+        z-index: 1;
+        height: auto;
+        padding: 78px 0 18px;
+        background: linear-gradient(var(--bg) 88%, rgba(18, 17, 16, 0));
     }
-    .room-card:nth-child(5) {
-        grid-column: 1 / -1;
-        aspect-ratio: 16 / 9;
+    .room-stage-frame {
+        width: 100%;
+        aspect-ratio: auto;
+        height: min(40svh, 380px);
+        border-radius: 14px;
     }
-}
-@media (max-width: 560px) {
-    .room-grid {
-        grid-template-columns: 1fr;
+    .room-stage-frame img {
+        top: 44%;
+        max-height: 64%;
+        padding: 9px;
+        outline-offset: -7px;
     }
-    .room-card,
-    .room-card:nth-child(n) {
-        grid-column: auto;
-        aspect-ratio: 5 / 4;
+    .room-stage-title {
+        right: 16px;
+        bottom: 20px;
+        font-size: 14px;
+    }
+    .room-step {
+        min-height: 52svh;
+        justify-content: flex-start;
+        padding-top: 2svh;
+        gap: 12px;
+    }
+    .room-step p {
+        font-size: 18.5px;
     }
 }
 
@@ -736,8 +1012,37 @@ video {
 }
 .screen {
     position: relative;
-    width: min(1180px, calc(100% - var(--pad) * 2));
+    /* as wide as the page allows, but always short enough to sit whole below the header */
+    width: min(1440px, calc(100% - var(--pad) * 2), calc((100svh - 120px) * 16 / 9));
     margin: 0 auto;
+}
+/* Over the darkened screen, unscaled, so it reads the same however large the screen grows. */
+.screen-title {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: clamp(14px, 2vw, 24px);
+    padding: 0 20px;
+    text-align: center;
+    pointer-events: none;
+}
+.screen-title p {
+    margin: 0;
+    font: 700 clamp(26px, 4.2vw, 64px)/1.2 var(--sans);
+    letter-spacing: -0.035em;
+    color: var(--fg);
+}
+.screen-title span {
+    font: 600 clamp(14px, 1.3vw, 18px)/1 var(--sans);
+    letter-spacing: 0.04em;
+    color: var(--brass-hi);
+}
+/* Without the scroll film the title would sit on the picture for good. */
+html:not(.js) .screen-title {
+    display: none;
 }
 .screen-frame {
     position: relative;
@@ -751,10 +1056,21 @@ video {
         0 0 0 13px rgba(196, 163, 116, 0.18),
         0 60px 120px -40px rgba(0, 0, 0, 0.9);
 }
+.screen-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #000;
+    opacity: var(--dim, 0);
+}
 .screen-video {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* blurred while the title is up; scaled a touch so the blur never shows soft edges */
+    filter: blur(calc(var(--blur, 0) * 1px));
+    transform: scale(calc(1 + var(--blur, 0) * 0.004));
 }
 .screen-spill {
     position: absolute;
@@ -767,15 +1083,15 @@ video {
     filter: blur(8px);
 }
 .screen-foot {
-    width: min(1180px, calc(100% - var(--pad) * 2));
+    width: min(1440px, calc(100% - var(--pad) * 2));
     margin: clamp(56px, 8vh, 90px) auto 0;
     padding-top: 20px;
     border-top: 1px solid var(--line);
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 16px;
-    font-size: 11.5px;
+    font-size: 13.5px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
@@ -793,36 +1109,6 @@ video {
     letter-spacing: 0.04em;
     text-transform: none;
 }
-.screen-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-}
-.play-dot {
-    width: 38px;
-    height: 38px;
-    border: 1px solid var(--brass-line);
-    border-radius: 50%;
-    position: relative;
-    transition:
-        background-color 0.4s,
-        border-color 0.4s,
-        color 0.4s;
-}
-.play-dot::after {
-    content: "";
-    position: absolute;
-    left: 15px;
-    top: 12px;
-    border-left: 10px solid currentColor;
-    border-top: 7px solid transparent;
-    border-bottom: 7px solid transparent;
-}
-.screen-open:hover .play-dot {
-    background: var(--brass);
-    border-color: var(--brass);
-    color: var(--bg);
-}
 .reel-nav {
     justify-self: end;
     display: flex;
@@ -834,7 +1120,7 @@ video {
     height: 40px;
     border: 1px solid var(--line);
     border-radius: 50%;
-    font-size: 14px;
+    font-size: 16px;
     transition:
         background-color 0.3s,
         color 0.3s,
@@ -868,10 +1154,6 @@ video {
     .screen-foot {
         grid-template-columns: 1fr auto;
         row-gap: 16px;
-    }
-    .screen-open {
-        grid-column: 1 / -1;
-        grid-row: 2;
     }
     .reel-bars {
         display: none;
@@ -907,7 +1189,8 @@ video {
 }
 .statement-foot p {
     margin: 0;
-    max-width: 30em;
+    max-width: 37em;
+    font-size: clamp(19px, 1.45vw, 22px);
     color: var(--mute);
     word-break: keep-all;
 }
@@ -920,7 +1203,7 @@ video {
 .signature span {
     display: block;
     margin-top: 10px;
-    font: 400 11px/1 var(--sans);
+    font: 400 13px/1 var(--sans);
     letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--mute);
@@ -960,7 +1243,7 @@ video {
 .visit p {
     margin: 0;
     color: var(--mute);
-    font-size: 14px;
+    font-size: 19px;
     word-break: keep-all;
 }
 @media (max-width: 700px) {
@@ -1001,6 +1284,12 @@ video {
 .ct-line > span {
     display: inline-block;
 }
+/* single letters, split by the scroll reveal */
+.contact-title .ch {
+    display: inline-block;
+    transform-origin: 0 100%;
+    will-change: transform;
+}
 .contact-title em {
     font-style: italic;
     color: var(--brass-hi);
@@ -1036,15 +1325,6 @@ video {
 .contact-link:hover i {
     transform: translate(6px, -6px);
 }
-.contact-top {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    color: var(--mute);
-    transition: color 0.4s;
-}
-.contact-top:hover {
-    color: var(--fg);
-}
 .foot {
     display: flex;
     justify-content: space-between;
@@ -1052,7 +1332,7 @@ video {
     gap: 16px;
     flex-wrap: wrap;
     padding: 24px var(--pad) 30px;
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--mute);
@@ -1117,7 +1397,7 @@ video {
         left: 0;
         top: 0;
         transform: translate(-50%, -50%);
-        font: 600 9.5px/1 var(--sans);
+        font: 600 11px/1 var(--sans);
         letter-spacing: 0.2em;
         font-style: normal;
         white-space: nowrap;
@@ -1211,8 +1491,14 @@ html.museum-hold body {
         opacity 0.45s var(--ease),
         transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1),
         visibility 0s linear 0.8s,
+        translate 0.2s ease-out,
         background-color 0.4s,
         color 0.4s;
+}
+/* at the very bottom, lifted clear of the footer so it never sits on its text */
+/* lifted by exactly as much footer as is showing, so it never sits on the footer text */
+.to-top {
+    translate: 0 calc(-1 * var(--lift, 0px));
 }
 .to-top.is-on {
     opacity: 1;
@@ -1313,5 +1599,148 @@ html.museum-hold body {
     .to-top-arrow,
     .to-top.is-on::before {
         animation: none;
+    }
+}
+
+/* ---------------- phones: the same museum, in a tighter rhythm ----------------
+   The PC layout scaled down rather than spread out: less air between sections, the arch
+   framing the name as it does on a big screen, and sentences kept whole. */
+@media (max-width: 700px) {
+    /* the arch stands around MUSE, its doorway holding the "enter" button */
+    .facade-arch {
+        top: 50%;
+        bottom: auto;
+        width: min(94vw, 420px);
+        height: auto;
+        aspect-ratio: 400 / 560;
+        transform: none;
+        translate: -50% -47%;
+    }
+    .facade-copy .kicker {
+        gap: 10px;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+    }
+    .facade-copy .kicker i {
+        width: 26px;
+    }
+    .facade-place {
+        white-space: nowrap;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+    }
+    .facade-foot {
+        bottom: 22px;
+        font-size: 11px;
+    }
+
+    .section-head {
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+    .display {
+        font-size: clamp(52px, 15vw, 72px);
+    }
+
+    .statement {
+        padding: 84px var(--pad) 60px;
+    }
+    .statement .no {
+        margin-bottom: 26px;
+    }
+    .statement-foot {
+        margin-top: 36px;
+        padding-top: 22px;
+        gap: 22px;
+    }
+    .visit {
+        margin-top: 40px;
+        gap: 0;
+    }
+    .visit li {
+        padding: 16px 0 18px;
+    }
+    .visit strong {
+        margin: 8px 0 6px;
+        font-size: 26px;
+    }
+
+    .rooms {
+        padding: 64px 0 24px;
+    }
+    /* the stage keeps its 78px header allowance for when it pins, but before that it
+       shouldn't open a hole under the intro */
+    .room-scroll {
+        margin-top: -58px;
+    }
+    .rooms .section-head {
+        position: relative;
+        z-index: 2;
+    }
+    .screening {
+        padding: 76px 0 56px;
+    }
+    .screen {
+        width: calc(100% - 24px);
+    }
+    .screen-title p {
+        font-size: clamp(20px, 5.6vw, 26px);
+    }
+    .screen-foot {
+        width: calc(100% - var(--pad) * 2);
+        margin-top: 34px;
+    }
+    .museum {
+        padding-top: 28px;
+    }
+    .contact {
+        padding: 84px var(--pad) 60px;
+    }
+    .foot {
+        padding: 20px var(--pad) 24px;
+        gap: 10px;
+        font-size: 11px;
+    }
+
+    /* two-line paragraphs split evenly, so a phrase never dangles on its own line */
+    .lede,
+    .statement-foot p,
+    .visit p,
+    .room-step p,
+    .screen-title p {
+        text-wrap: balance;
+    }
+    /* Phones: body copy larger and brighter than the PC grey, so it reads at arm's length. */
+    .lede,
+    .statement-foot p,
+    .visit p,
+    .room-step p {
+        font-size: 19.5px;
+        line-height: 1.7;
+        letter-spacing: -0.02em;
+        color: #d6cec1;
+        word-break: keep-all;
+    }
+    .mb {
+        display: inline;
+    }
+    .visit strong {
+        font-size: 30px;
+    }
+    .visit span {
+        font-size: 22px;
+    }
+    .room-step h3 {
+        font-size: 40px;
+    }
+    .room-step small {
+        font-size: 18px;
+    }
+    .room-step .rs-no {
+        font-size: 13px;
+    }
+    .signature span {
+        font-size: 13px;
+        color: #c4bcae;
     }
 }

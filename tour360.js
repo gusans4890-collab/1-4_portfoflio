@@ -132,7 +132,7 @@
                 <p class="tour-eyebrow">360° Virtual Tour</p>
                 <h2 class="tour-room"><span></span><small></small></h2>
             </div>
-            <button class="tour-close" type="button">평면도로 <span aria-hidden="true">×</span></button>
+            <button class="tour-close" type="button" aria-label="투어 나가기, 전체 지도로 돌아가기"><em>Exit</em><span aria-hidden="true"></span></button>
         </div>
         <div class="tour-tip" aria-hidden="true"><strong></strong><small></small></div>
         <div class="tour-toast" role="status" aria-live="polite"></div>
@@ -144,18 +144,22 @@
             <button class="tour-read-exit" type="button">나가기 <span aria-hidden="true">×</span></button>
         </div>
         <div class="tour-bottom">
-            <div class="tour-map"><canvas width="200" height="236" aria-label="미니맵. 눌러서 전시실로 이동합니다."></canvas></div>
+            <div class="tour-map"><canvas width="200" height="236" aria-label="미니맵. 눌러서 전시실로 이동합니다."></canvas><span class="tour-map-here" aria-hidden="true">현위치</span></div>
+            <button class="tour-goto" type="button" aria-expanded="false" aria-label="전시실 이동 목록 열기"><i aria-hidden="true"></i>전시실</button>
             <nav class="tour-rooms" aria-label="전시실 이동"></nav>
             <div class="tour-actions">
                 <span class="tour-hint">드래그 · 둘러보기　바닥 클릭 · 이동　작품 클릭 · 감상</span>
-                <button class="tour-music" type="button" aria-pressed="false">♪ 음악 켜기</button>
-                <button class="tour-snow" type="button" aria-pressed="true" hidden>❄ 눈 끄기</button>
-                <button class="tour-rate" type="button" aria-label="이동 속도 1배">속도 1.0×</button>
+                <div class="tour-extras">
+                    <button class="tour-music is-extra" type="button" aria-pressed="false">♪ 음악 켜기</button>
+                    <button class="tour-snow is-extra" type="button" aria-pressed="true" hidden>❄ 눈 끄기</button>
+                    <button class="tour-rate is-extra" type="button" aria-label="이동 속도 1배">속도 1.0×</button>
+                    <button class="tour-view is-extra" type="button" aria-pressed="false" aria-label="3인칭 시점으로 보기">시점 · 1인칭</button>
+                    <button class="tour-full is-extra" type="button" aria-label="전체 화면">⤢</button>
+                </div>
                 <button class="tour-film-full" type="button" hidden>⛶ 영화 전체화면</button>
                 <button class="tour-jump" type="button" aria-label="점프">점프</button>
-                <button class="tour-view" type="button" aria-pressed="false" aria-label="3인칭 시점으로 보기">시점 · 1인칭</button>
                 <button class="tour-auto" type="button" aria-pressed="false">▶ 자동 관람</button>
-                <button class="tour-full" type="button" aria-label="전체 화면">⤢</button>
+                <button class="tour-more" type="button" aria-expanded="false" aria-label="버튼 더 보기"><span aria-hidden="true"></span></button>
             </div>
         </div>
         <div class="tour-loading"><span>공간을 밝히는 중</span><i></i></div>`;
@@ -690,8 +694,8 @@
                     // Never run off the edge: shrink a line that is wider than the canvas allows.
                     const room = w * 0.92;
                     if (width > room) {
-                        const size = parseFloat(l.font.match(/(d+(?:.d+)?)px/)[1]);
-                        g.font = l.font.replace(/d+(?:.d+)?px/, Math.floor((size * room) / width) + "px");
+                        const size = parseFloat(l.font.match(/(\d+(?:\.\d+)?)px/)[1]);
+                        g.font = l.font.replace(/\d+(?:\.\d+)?px/, Math.floor((size * room) / width) + "px");
                         width = g.measureText(l.text).width - ("letterSpacing" in g ? sp : 0);
                     }
                     const x = l.align === "center" ? l.x - width / 2 : l.x;
@@ -3594,101 +3598,144 @@
         });
         mesh.userData.garden = true;
         scene.add(mesh);
-        // Twinkle: each bulb gets its own phase and speed; tree lights blink harder.
-        twinkle = {
-            mesh,
-            base: bulbs.map(([, , , c]) => c.clone()),
-            phase: bulbs.map(() => Math.random() * Math.PI * 2),
-            speed: bulbs.map(() => 1.6 + Math.random() * 3.2),
-            last: 0,
+        // Twinkle: each bulb gets its own phase and speed. Worked out on the GPU from
+        // one time uniform, so no per-bulb colour upload each frame.
+        const tw = new Float32Array(bulbs.length * 2);
+        for (let i = 0; i < bulbs.length; i++) {
+            tw[i * 2] = Math.random() * Math.PI * 2;
+            tw[i * 2 + 1] = 1.6 + Math.random() * 3.2;
+        }
+        mesh.geometry.setAttribute("aTwinkle", new T.InstancedBufferAttribute(tw, 2));
+        const uniforms = { uTime: { value: 0 }, uTwinkle: { value: 1 } };
+        mesh.material.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, uniforms);
+            shader.vertexShader = shader.vertexShader
+                .replace(
+                    "#include <common>",
+                    "#include <common>\nattribute vec2 aTwinkle;\nuniform float uTime;\nuniform float uTwinkle;",
+                )
+                .replace(
+                    "#include <color_vertex>",
+                    `#include <color_vertex>
+                    {
+                        // Mostly lit with a soft shimmer, dropping briefly dark for a blink.
+                        float s = sin(uTime * aTwinkle.y + aTwinkle.x);
+                        float b = s > -0.55 ? 0.75 + 0.45 * s : 0.08;
+                        vColor.xyz *= mix(1.0, b, uTwinkle);
+                    }`,
+                );
         };
+        twinkle = { uniforms };
     }
     // Snow over the gardens only: flakes drift down inside the garden bounds and
     // wrap back to the top; any that wander over a roof are parked out of sight.
     let snow = null,
         snowOn = true;
+    // Each flake's path is a closed-form function of time, worked out in the vertex
+    // shader: the same fall, sway and drift as before, a fresh random spot each time it
+    // reaches the ground, and hidden wherever it is not over a garden. The CPU only
+    // advances one time uniform per frame.
     function buildSnow() {
         const count = 2600,
             top = 9,
             minZ = NORTH_EDGE,
             maxZ = THEATER.z1;
-        const pos = new Float32Array(count * 3),
-            flakes = [];
+        const seed = new Float32Array(count * 3), // fall, sway, phase
+            start = new Float32Array(count * 3); // starting height, two random keys
         for (let i = 0; i < count; i++) {
-            flakes.push({
-                x: Math.random() * W,
-                y: Math.random() * top,
-                z: minZ + Math.random() * (maxZ - minZ),
-                fall: 0.45 + Math.random() * 0.5,
-                sway: 0.15 + Math.random() * 0.3,
-                phase: Math.random() * Math.PI * 2,
-            });
+            seed[i * 3] = 0.45 + Math.random() * 0.5;
+            seed[i * 3 + 1] = 0.15 + Math.random() * 0.3;
+            seed[i * 3 + 2] = Math.random() * Math.PI * 2;
+            start[i * 3] = Math.random() * top;
+            start[i * 3 + 1] = Math.random();
+            start[i * 3 + 2] = Math.random();
         }
-        const c = document.createElement("canvas");
-        c.width = c.height = 32;
-        const g = c.getContext("2d"),
-            grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-        grad.addColorStop(0, "rgba(255,255,255,1)");
-        grad.addColorStop(0.45, "rgba(255,255,255,0.8)");
-        grad.addColorStop(1, "rgba(255,255,255,0)");
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 32, 32);
         const geo = new T.BufferGeometry();
-        geo.setAttribute("position", new T.BufferAttribute(pos, 3));
-        const points = new T.Points(
-            geo,
-            new T.PointsMaterial({
-                size: 0.07,
-                map: new T.CanvasTexture(c),
-                transparent: true,
-                depthWrite: false,
-                color: "#ffffff",
-            }),
-        );
+        geo.setAttribute("position", new T.BufferAttribute(new Float32Array(count * 3), 3));
+        geo.setAttribute("aSeed", new T.BufferAttribute(seed, 3));
+        geo.setAttribute("aStart", new T.BufferAttribute(start, 3));
+        const gardens = GARDENS.map((g) => new T.Vector4(g.x0, g.x1, g.z0, g.z1));
+        const material = new T.ShaderMaterial({
+            uniforms: {
+                uTime: { value: 0 },
+                uScale: { value: 400 },
+                uSize: { value: 0.07 },
+                uTop: { value: top },
+                uW: { value: W },
+                uZ: { value: new T.Vector2(minZ, maxZ) },
+                uGardens: { value: gardens },
+            },
+            vertexShader: `
+                attribute vec3 aSeed;
+                attribute vec3 aStart;
+                uniform float uTime, uScale, uSize, uTop, uW;
+                uniform vec2 uZ;
+                uniform vec4 uGardens[3];
+                float hash(float n) { return fract(sin(n) * 43758.5453123); }
+                void main() {
+                    float fall = aSeed.x, sway = aSeed.y, phase = aSeed.z, t = uTime;
+                    // Height wraps back to the top; each wrap is a new "life" with a new spot.
+                    float yRaw = aStart.x - fall * t;
+                    float life = floor(yRaw / uTop);
+                    float y = yRaw - life * uTop;
+                    float x0 = life == 0.0 ? aStart.y : hash(aStart.y * 91.7 + life * 13.37);
+                    float z0 = life == 0.0 ? aStart.z : hash(aStart.z * 57.3 + life * 7.91);
+                    // Integrated sway: the same drift the per-frame version accumulated.
+                    float x = mod(x0 * uW + sway * (cos(phase) - cos(t * 0.8 + phase)) / 0.8 + 0.08 * t, uW);
+                    float z = uZ.x + z0 * (uZ.y - uZ.x) + sway * (sin(t * 0.6 + phase) - sin(phase));
+                    bool inside = false;
+                    for (int i = 0; i < 3; i++) {
+                        vec4 g = uGardens[i];
+                        if (x >= g.x && x <= g.y && z >= g.z && z <= g.w) inside = true;
+                    }
+                    vec4 mv = modelViewMatrix * vec4(x, inside ? y : -50.0, z, 1.0);
+                    gl_Position = projectionMatrix * mv;
+                    gl_PointSize = inside ? uSize * (uScale / -mv.z) : 0.0;
+                }`,
+            fragmentShader: `
+                void main() {
+                    // Soft round flake: opaque core, fading out to the rim.
+                    float r = length(gl_PointCoord - 0.5) * 2.0;
+                    float a = r < 0.45 ? mix(1.0, 0.8, r / 0.45) : mix(0.8, 0.0, (r - 0.45) / 0.55);
+                    if (r > 1.0) discard;
+                    gl_FragColor = vec4(1.0, 1.0, 1.0, a);
+                    #include <tonemapping_fragment>
+                    #include <encodings_fragment>
+                }`,
+            transparent: true,
+            depthWrite: false,
+        });
+        const points = new T.Points(geo, material);
         points.frustumCulled = false;
         points.userData.garden = true;
         scene.add(points);
         points.material.visible = snowOn;
-        snow = { points, pos, flakes, top, minZ, maxZ, t: 0 };
-        updateSnow(0);
+        snow = { points, t: 0 };
     }
     function updateSnow(dt) {
         if (!snow || !snowOn || !snow.points.visible) return;
         if (reduceMotion.matches) dt *= 0.25;
         snow.t += dt;
-        const { pos, flakes, top, minZ, maxZ, t } = snow;
-        for (let i = 0; i < flakes.length; i++) {
-            const f = flakes[i];
-            f.y -= f.fall * dt;
-            f.x += Math.sin(t * 0.8 + f.phase) * f.sway * dt + 0.08 * dt;
-            f.z += Math.cos(t * 0.6 + f.phase) * f.sway * 0.6 * dt;
-            if (f.y < 0) {
-                f.y += top;
-                f.x = Math.random() * W;
-                f.z = minZ + Math.random() * (maxZ - minZ);
-            }
-            if (f.x > W) f.x -= W;
-            const out = gardenAt(f.x, f.z) < 0;
-            pos[i * 3] = f.x;
-            pos[i * 3 + 1] = out ? -50 : f.y;
-            pos[i * 3 + 2] = f.z;
-        }
-        snow.points.geometry.attributes.position.needsUpdate = true;
+        const u = snow.points.material.uniforms;
+        u.uTime.value = snow.t;
+        // Size attenuation as PointsMaterial does it: half the drawing-buffer height.
+        u.uScale.value = renderer.domElement.height * 0.5;
+    }
+    // Only Santa, Rudolph, the doors and the walking figure move under the sun, so
+    // its shadow map is redrawn at up to 30 fps rather than on every frame.
+    let sunLight = null,
+        lastShadow = 0;
+    function tickShadows(now) {
+        if (!sunLight || now - lastShadow < 32) return;
+        lastShadow = now;
+        sunLight.shadow.needsUpdate = true;
     }
     let twinkle = null;
-    const twinkleColor = new T.Color();
     function updateBulbs(now) {
-        if (!twinkle || reduceMotion.matches || now - twinkle.last < 60) return;
-        twinkle.last = now;
-        const t = now / 1000,
-            { mesh, base, phase, speed } = twinkle;
-        for (let i = 0; i < base.length; i++) {
-            const s = Math.sin(t * speed[i] + phase[i]);
-            // Mostly lit with a soft shimmer, dropping briefly dark for a blink.
-            const b = s > -0.55 ? 0.75 + 0.45 * s : 0.08;
-            mesh.setColorAt(i, twinkleColor.copy(base[i]).multiplyScalar(b));
-        }
-        mesh.instanceColor.needsUpdate = true;
+        if (!twinkle) return;
+        // Reduced motion: bulbs stay steadily lit, as before.
+        twinkle.uniforms.uTwinkle.value = reduceMotion.matches ? 0 : 1;
+        twinkle.uniforms.uTime.value = now / 1000;
     }
     // Glass sliding doors between the north corridor and each side garden.
     function buildGardenDoors() {
@@ -4059,7 +4106,15 @@
             exitReading();
             moveTo(J.x, D + 1.7, Math.PI, 0, null, { exact: true, duration: 1700 }).then((ok) => {
                 leaving = false;
-                if (ok && mode === "tour") closeTour();
+                if (!ok || mode !== "tour") return;
+                // Out of the building means back to the whole map, even when the tour was
+                // opened from a room page: close that page first, so the camera rises out of
+                // the building onto the floor plan instead of returning to the room.
+                if (!roomView.hidden && typeof exitHall === "function") {
+                    history.replaceState(null, "", "#museum");
+                    exitHall();
+                }
+                closeTour();
             });
         }, 650);
     }
@@ -4168,7 +4223,7 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = T.PCFSoftShadowMap;
         scene = new T.Scene();
-        scene.background = new T.Color("#0b0a08");
+        scene.background = new T.Color("#121110");
         camera = new T.PerspectiveCamera(fov, 1, 0.05, 220);
         camera.rotation.order = "YXZ";
         buildMaterials();
@@ -4347,6 +4402,10 @@
         sun.shadow.normalBias = 0.03;
         sun.shadow.radius = 3;
         scene.add(sun, sun.target);
+        // The sun's shadow map is redrawn at most 30 times a second (see tickShadows).
+        sun.shadow.autoUpdate = false;
+        sun.shadow.needsUpdate = true;
+        sunLight = sun;
         track("x", 2.1, 11.4, 1.9, 5.4);
         track("z", 2.2, 8.4, 1.9, 5.4);
         for (let z = 13.9; z < D - 0.5; z += 2.2) spot([0.9, H - 0.08, z], [0, 1.4, z], 9, 0.5, "#ffd6a8");
@@ -5187,6 +5246,22 @@
         },
         { passive: false },
     );
+    // On the floor plan inside the homepage, the wheel belongs to the page's own smooth
+    // scroll. Left alone it chains out of this frame as a native scroll that fights the
+    // smoothing, and the page shudders over the map. (The 360° tour, rooms and open dialogs
+    // keep their own wheel.)
+    if (window.parent !== window)
+        document.addEventListener(
+            "wheel",
+            (e) => {
+                if (e.defaultPrevented || e.ctrlKey || mode === "tour") return;
+                if (dialog.open || !roomView.hidden || document.body.classList.contains("in-room")) return;
+                e.preventDefault();
+                const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+                window.parent.postMessage({ type: "muse-gallery-scroll", delta: e.deltaY * unit }, location.origin);
+            },
+            { passive: false },
+        );
     const keys = new Set();
     tour.addEventListener("keydown", (e) => {
         if (dialog.open) return;
@@ -5300,6 +5375,33 @@
         rateButton.textContent = "속도 " + { 1: "1.0×", 1.25: "1.25×", 1.5: "1.5×", 2: "2.0×", 3: "3.0×" }[cinemaRate];
         rateButton.setAttribute("aria-label", "이동 속도 " + cinemaRate + "배");
     };
+    // Phones: the less-used buttons fold behind "+"; tapping it unfolds them above.
+    const moreButton = tour.querySelector(".tour-more"),
+        actions = tour.querySelector(".tour-actions");
+    function setMore(open) {
+        actions.classList.toggle("is-open", open);
+        moreButton.setAttribute("aria-expanded", String(open));
+        moreButton.setAttribute("aria-label", open ? "버튼 접기" : "버튼 더 보기");
+    }
+    moreButton.onclick = () => {
+        setGoto(false);
+        setMore(!actions.classList.contains("is-open"));
+    };
+    // Phones: one "전시실" key at the left; tapping it raises the room list above it.
+    const gotoButton = tour.querySelector(".tour-goto"),
+        tourBottom = tour.querySelector(".tour-bottom");
+    function setGoto(open) {
+        tourBottom.classList.toggle("rooms-open", open);
+        gotoButton.setAttribute("aria-expanded", String(open));
+        gotoButton.setAttribute("aria-label", open ? "전시실 이동 목록 닫기" : "전시실 이동 목록 열기");
+    }
+    gotoButton.onclick = () => {
+        setMore(false);
+        setGoto(!tourBottom.classList.contains("rooms-open"));
+    };
+    roomNav.addEventListener("click", (e) => {
+        if (e.target.closest("button")) setGoto(false);
+    });
     // Snow on/off, remembered for this viewer.
     const snowButton = tour.querySelector(".tour-snow");
     function setSnow(on) {
@@ -5528,14 +5630,16 @@
         g.arc(px, pz, 34, dir - Math.min(half, 1.2), dir + Math.min(half, 1.2));
         g.closePath();
         g.fill();
+        // the visitor's own dot, drawn larger when the map is shown small (phones)
+        const k = Math.max(1, (mapCanvas.width / (mapCanvas.clientWidth || mapCanvas.width)) * 0.75);
         g.fillStyle = "#ece6da";
         g.beginPath();
-        g.arc(px, pz, 3.5, 0, 7);
+        g.arc(px, pz, 3.5 * k, 0, 7);
         g.fill();
         g.strokeStyle = "#c4a374";
-        g.lineWidth = 1.5;
+        g.lineWidth = 1.5 * k;
         g.beginPath();
-        g.arc(px, pz, 6.5, 0, 7);
+        g.arc(px, pz, 6.5 * k, 0, 7);
         g.stroke();
         g.restore();
     }
@@ -5699,6 +5803,7 @@
         updateDoors(dt);
         updateSanta(dt);
         updateBulbs(performance.now());
+        tickShadows(performance.now());
         updateSnow(dt);
         if (waterMat) {
             waterMat.uniforms.uTime.value = now / 1000;
@@ -5749,7 +5854,9 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         if (mode === "overview")
-            camera.setViewOffset(w, h, innerWidth > 900 ? -w * 0.07 : 0, h * 0.1, w, h); // model sits a little higher, clear of the bottom controls;
+            // Wide: the model sits a little higher, clear of the bottom controls. Phones: centred
+            // in the band between the title and the Enter bar, which is the middle of the screen.
+            camera.setViewOffset(w, h, innerWidth > 900 ? -w * 0.07 : 0, innerWidth <= 700 ? 0 : h * 0.1, w, h);
         else camera.clearViewOffset();
         camera.updateProjectionMatrix();
         wake();
@@ -6160,6 +6267,10 @@
         // Everything standing in a space rises with it.
         for (const o of scene.children) {
             if (o.isLight || o === plinth || o.userData.model || o === ring) continue;
+            // Garden pieces never rise with a room. The string lights and the snow are single
+            // instanced/point meshes whose bounds read as the origin, the Graphic Studio's
+            // corner, so they used to lift whenever that room was hovered.
+            if (o.userData.garden) continue;
             const box = new T.Box3().setFromObject(o);
             if (box.isEmpty()) continue;
             const c = box.getCenter(new T.Vector3()),
@@ -6253,8 +6364,31 @@
         const aspect = canvas.clientWidth / canvas.clientHeight || 1.6;
         const half = (30 * Math.PI) / 360;
         const fit = 20.5 / Math.tan(Math.min(half, Math.atan(Math.tan(half) * aspect)));
-        const r = fit * ov.dist * 1.1;
         const c = Math.cos(ov.pitch);
+        // On narrow (portrait) screens the round-figure fit above lets the corners of the
+        // building and gardens run off the sides. Also work out the distance at which all
+        // eight corners of the whole site fit the frame, and stand at least that far back.
+        // The view is offset up by 10% of its height (clear of the bottom controls), which
+        // takes 20% off the room above the centre. Wide screens keep their framing as is.
+        const tanV = Math.tan(half) * (innerWidth <= 700 ? 0.6 : 0.8), // phones: fit between title and Enter
+            tanH = Math.tan(half) * aspect;
+        const dir = new T.Vector3(Math.sin(ov.yaw) * c, Math.sin(ov.pitch), Math.cos(ov.yaw) * c);
+        const right = new T.Vector3(dir.z, 0, -dir.x).normalize();
+        const up = new T.Vector3().crossVectors(dir, right).normalize().negate();
+        let need = 0;
+        for (const x of [-0.4, W + 0.4])
+            for (const y of [0, H])
+                for (const z of [NORTH_EDGE - 0.4, D + 0.4]) {
+                    const rx = x - CENTER.x,
+                        ry = y - CENTER.y,
+                        rz = z - CENTER.z;
+                    const along = rx * dir.x + ry * dir.y + rz * dir.z;
+                    const sx = Math.abs(rx * right.x + rz * right.z);
+                    const sy = Math.abs(rx * up.x + ry * up.y + rz * up.z);
+                    need = Math.max(need, along + sx / tanH, along + sy / tanV);
+                }
+        // phones stand a little closer, so the plan fills more of the narrow frame
+        const r = (aspect < 1.2 ? Math.max(fit * 1.1, need * 1.04) : fit * 1.1) * ov.dist * (innerWidth <= 700 ? 0.86 : 1);
         return new T.Vector3(
             CENTER.x + Math.sin(ov.yaw) * c * r,
             Math.sin(ov.pitch) * r,
@@ -6290,6 +6424,7 @@
         updateDoors(dt);
         updateSanta(dt);
         updateBulbs(performance.now());
+        tickShadows(performance.now());
         updateSnow(dt);
         renderer.render(scene, camera);
         const w = canvas.clientWidth,
@@ -6402,6 +6537,7 @@
         updateDoors(dt);
         updateSanta(dt);
         updateBulbs(performance.now());
+        tickShadows(performance.now());
         updateSnow(dt);
         renderer.render(scene, camera);
         camera.near = Math.max(0.05, 2 * (1 - k) * (travel.down ? 1 : 0) + 2 * k * (travel.down ? 0 : 1));
@@ -6491,7 +6627,12 @@
             viewToggle.setAttribute("aria-pressed", String(v !== "plan"));
             wake();
         };
-        viewToggle.onclick = () => setView(ov.view === "plan" ? "model" : "plan");
+        // Once the visitor picks a view themselves, a change of screen width leaves it alone.
+        let viewPicked = false;
+        viewToggle.onclick = () => {
+            viewPicked = true;
+            setView(ov.view === "plan" ? "model" : "plan");
+        };
         q("#overview")?.after(viewToggle);
         const planMusic = document.createElement("button");
         planMusic.type = "button";
@@ -6500,10 +6641,35 @@
         q("#museum .room-controls")?.prepend(planMusic);
         musicButtons.push(planMusic);
         syncMusicButtons();
-        setView(params.get("view") === "plan" ? "plan" : "model");
+        // Phones: music, reset and plan/3D fold behind "⋯"; tour and zoom stay out.
+        const planControls = q("#museum .room-controls");
+        if (planControls) {
+            [planMusic, q("#overview"), viewToggle].forEach((b) => b?.classList.add("is-extra"));
+            const planMore = document.createElement("button");
+            planMore.type = "button";
+            planMore.className = "plan-more";
+            planMore.setAttribute("aria-expanded", "false");
+            planMore.setAttribute("aria-label", "버튼 더 보기");
+            planMore.innerHTML = '<span aria-hidden="true">⋯</span>';
+            planMore.onclick = () => {
+                const open = planControls.classList.toggle("is-open");
+                planMore.setAttribute("aria-expanded", String(open));
+                planMore.setAttribute("aria-label", open ? "버튼 접기" : "버튼 더 보기");
+            };
+            planControls.append(planMore);
+        }
+        // Phones (700px and narrower) open on the top-down plan, which reads best on a
+        // narrow screen; tablets and desktops keep the 3D model. Rotating or resizing across
+        // that width switches the view too, unless the visitor has picked one.
+        const phoneQuery = matchMedia("(max-width: 700px)");
+        setView(params.get("view") === "plan" || (phoneQuery.matches && params.get("view") !== "model") ? "plan" : "model");
+        phoneQuery.addEventListener("change", (e) => {
+            if (!viewPicked && !params.get("view")) setView(e.matches ? "plan" : "model");
+        });
         const resetModel = () => {
             ov.dist = 1.13;
-            setView("model");
+            viewPicked = false;
+            setView(phoneQuery.matches ? "plan" : "model");
         };
         if (q("#overview")) q("#overview").onclick = resetModel;
         if (q("#zoomIn")) q("#zoomIn").onclick = () => (ov.dist = Math.max(0.5, ov.dist / 1.15));

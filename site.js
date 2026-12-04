@@ -1,5 +1,5 @@
 // MUSE — homepage controller. The museum (exhibition.html, embedded) holds every work;
-// this page is its front of house: facade → museum → rooms → screening → studio → contact.
+// this page is its front of house: facade → studio → rooms → screening → museum → contact.
 (() => {
     "use strict";
     const $ = (s, r = document) => r.querySelector(s);
@@ -21,10 +21,9 @@
     };
 
     // ------------------------------------------------------------------ the reel, on the screening-room screen
-    const reelSlugs = ["musinsa", "team", "tesla"];
+    const reelSlugs = ["tesla", "arang", "musinsa"];
     const scenes = reelSlugs.map((slug) => works.find((w) => w.slug === slug)).filter(Boolean);
     const screenVideo = $(".screen-video");
-    const screenOpen = $("#screenOpen");
     const bars = $$(".reel-bars i");
     const SCENE_MS = 9000;
     let sceneIndex = 0,
@@ -51,7 +50,6 @@
         sceneIndex = next;
         $("#sceneName").textContent = scene.slug === "team" ? "Team Project" : scene.name;
         $("#slideCount").textContent = pad2(next + 1) + " / " + pad2(scenes.length);
-        screenOpen.href = "exhibition.html?embedded=1#work/" + scene.slug;
         syncReel();
     }
     function syncReel() {
@@ -158,6 +156,31 @@
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
+    // ------------------------------------------------------------------ menu (narrow screens)
+    // The three-line button opens a panel under the bar; picking a link closes it and the
+    // page's own anchor handling scrolls there.
+    const menuButton = $(".bar-menu"),
+        menuPanel = $("#menu-panel");
+    function setMenu(open) {
+        if (!menuButton || !menuPanel || open === !menuPanel.hidden) return;
+        root.style.setProperty("--bar-h", bar.offsetHeight + "px");
+        menuPanel.hidden = !open;
+        menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+        root.classList.toggle("menu-open", open);
+        $("main").inert = open;
+        if (open) {
+            lenis?.stop();
+            $$(".menu-panel-link").forEach((a) =>
+                a.classList.toggle("is-current", a.getAttribute("href") === "#" + (sections.find((s) => s.dataset.label === lastLabel)?.id || "")),
+            );
+        } else lenis?.start();
+    }
+    menuButton?.addEventListener("click", () => setMenu(menuPanel.hidden));
+    menuPanel?.addEventListener("click", (e) => e.target.closest("a") && setMenu(false));
+    addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
+    matchMedia("(min-width: 901px)").addEventListener("change", (e) => e.matches && setMenu(false));
+
     // ------------------------------------------------------------------ back to top
     // Near the end of the page a brass ring pops in, filled as far as the visitor has
     // scrolled. Pressed, its arrow launches upward, the page glides home and the button
@@ -165,9 +188,15 @@
     const toTop = $(".to-top");
     const ringFill = $(".ring-fill", toTop);
     let toTopGone = false;
+    const contactEl = $("#contact");
+    const footEl = $(".foot");
     function syncToTop() {
         const max = document.documentElement.scrollHeight - innerHeight;
-        const nearEnd = max > 0 && max - scrollY < innerHeight * 1.1;
+        // It appears once the Contact page is on screen, and steps up off the footer line
+        // when the very bottom of the page is reached.
+        const nearEnd = max > 0 && contactEl.getBoundingClientRect().top < innerHeight * 0.6;
+        const footShown = footEl ? Math.max(0, innerHeight - footEl.getBoundingClientRect().top) : 0;
+        toTop.style.setProperty("--lift", (footShown ? footShown + 10 : 0) + "px");
         if (!nearEnd) toTopGone = false;
         // The ring fills with how far down the page the visitor has come.
         ringFill.style.strokeDashoffset = (1 - (max > 0 ? clamp(scrollY / max) : 0)).toFixed(3);
@@ -239,7 +268,7 @@
         );
         root.addEventListener("pointerleave", hide);
         $$("iframe").forEach((f) => f.addEventListener("pointerenter", hide));
-        $$(".reel-nav button, .screen-open, .ex-rooms a, .contact-link, .mark, .bar-enter, .enter-ring").forEach(
+        $$(".reel-nav button, .ex-rooms a, .contact-link, .mark, .bar-enter, .enter-ring").forEach(
             (b) => {
                 const mx = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3.out" }),
                     my = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3.out" });
@@ -253,8 +282,59 @@
         );
     }
 
+    // ------------------------------------------------------------------ loading screen: real progress, 1% → 100%
+    // Four stages, weighted by how long each usually takes: the document, the web
+    // fonts, the page's images and scripts, and the embedded 3D museum (three.js and
+    // the tour). Between stages the figure creeps on so it never looks stuck; after
+    // 20 s the site opens regardless.
+    const loader = $(".loader");
+    const arrivingDeep =
+        new URLSearchParams(location.search).has("chapter") ||
+        /^#(projects|experience|exhibition|studio|about|contact|rooms|screening)$/.test(location.hash);
+    const showLoader = !!loader && !arrivingDeep;
+    function trackLoading(onDone) {
+        const count = $(".loader-num"),
+            rule = $(".loader-rule"),
+            museumFrame = $('iframe[name="exhibitionFrame"]');
+        const steps = { dom: 10, fonts: 15, page: 30, museum: 45 };
+        const done = new Set(["dom"]);
+        (document.fonts?.ready || Promise.resolve()).then(() => done.add("fonts"));
+        if (document.readyState === "complete") done.add("page");
+        else addEventListener("load", () => done.add("page"), { once: true });
+        if (!museumFrame) done.add("museum");
+        else {
+            museumFrame.addEventListener("load", () => done.add("museum"), { once: true });
+            try {
+                const d = museumFrame.contentDocument;
+                if (d && d.readyState === "complete" && d.URL !== "about:blank") done.add("museum");
+            } catch (e) {}
+        }
+        const start = performance.now();
+        let shown = 1,
+            creep = 0;
+        const tick = (now) => {
+            let target = 0,
+                pending = 0;
+            for (const k in steps) done.has(k) ? (target += steps[k]) : (pending += steps[k]);
+            const finished = !pending || now - start > 20000;
+            if (finished) target = 100;
+            else {
+                creep = Math.min(pending * 0.85, creep + pending * 0.003);
+                target += creep;
+            }
+            shown += (target - shown) * (finished ? 0.16 : 0.06);
+            if (finished && shown > 99.5) shown = 100;
+            count.textContent = Math.max(1, Math.floor(shown));
+            rule?.style.setProperty("--progress", (shown / 100).toFixed(3));
+            if (shown >= 100) setTimeout(onDone, 220);
+            else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
     if (!motion) {
-        $(".loader")?.remove();
+        if (showLoader) trackLoading(() => loader.remove());
+        else loader?.remove();
         addEventListener("load", deepLink);
         return;
     }
@@ -294,7 +374,7 @@
     const buildFacadeScroll = () => {
         if (facadeScroll) return;
         facadeScroll = gsap
-            .timeline({ scrollTrigger: { trigger: ".facade", start: "top top", end: "bottom bottom", scrub: 0.7 } })
+            .timeline({ scrollTrigger: { trigger: ".facade", start: "top top", end: "bottom bottom", scrub: true } })
             .to(".facade-foot", { opacity: 0, y: 30, duration: 0.25, ease: "power1.in" }, 0)
             .to(
                 ".facade-copy .kicker, .facade-sub, .facade-kr, .facade-rule",
@@ -335,34 +415,35 @@
         });
     }
 
-    const loader = $(".loader");
-    const arrivingDeep =
-        new URLSearchParams(location.search).has("chapter") ||
-        /^#(projects|experience|exhibition|studio|about|contact|rooms|screening)$/.test(location.hash);
-    if (loader && !root.classList.contains("intro-seen") && !arrivingDeep) {
-        try {
-            sessionStorage.setItem("muse-intro", "1");
-        } catch (e) {}
+    if (showLoader) {
         lenis?.stop();
-        const count = $(".loader-count");
-        const n = { v: 0 };
-        gsap.timeline({ onComplete: () => (loader.remove(), lenis?.start()) })
-            .from(".loader-word span", { yPercent: 110, duration: 1, stagger: 0.07, ease: "expo.out" }, 0)
-            .from(".loader-rule", { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, 0.2)
-            .to(
-                n,
-                {
-                    v: 100,
-                    duration: 1.5,
-                    ease: "power2.inOut",
-                    onUpdate: () => (count.textContent = String(Math.round(n.v)).padStart(3, "0")),
-                },
-                0,
-            )
-            .to(".loader-word span", { yPercent: -110, duration: 0.7, stagger: 0.05, ease: "expo.in" }, 1.55)
-            .to(".loader-rule", { scaleX: 0, duration: 0.6, ease: "expo.in" }, 1.6)
-            .to(loader, { yPercent: -100, duration: 1, ease: "expo.inOut" }, 2.05)
-            .add(() => facadeIntro(0), 2.15);
+        // The percentage rises into view and the bar draws in while loading runs underneath.
+        gsap.timeline()
+            .from(".loader-count", { opacity: 0, y: 24, duration: 0.9, ease: "power3.out" }, 0)
+            .from(".loader-rule", { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, 0.2);
+        // At 100%: the figure lifts away, the curtain rises, and the site appears.
+        // The transition: the figure lifts away, the brass bar drops to the middle of the
+        // screen and runs out to both edges, then the screen parts along that line like
+        // a pair of doors, top half up and bottom half down, onto the site.
+        trackLoading(() => {
+            const rule = $(".loader-rule");
+            const r = rule.getBoundingClientRect();
+            const halves = ["top", "bottom"].map((side) => {
+                const p = el("i", "loader-panel loader-panel--" + side);
+                loader.prepend(p);
+                return p;
+            });
+            loader.classList.add("is-parting");
+            gsap.timeline({ onComplete: () => (loader.remove(), lenis?.start()) })
+                .to(".loader-count", { opacity: 0, y: -40, duration: 0.6, ease: "power2.in" }, 0)
+                .to(".loader-meta", { opacity: 0, duration: 0.4, ease: "power2.in" }, 0)
+                .to(rule, { y: innerHeight / 2 - (r.top + r.height / 2), duration: 0.7, ease: "expo.inOut" }, 0.3)
+                .to(rule, { scaleX: (innerWidth / r.width) * 1.02, duration: 0.8, ease: "expo.inOut" }, 0.8)
+                .to(halves[0], { yPercent: -100, duration: 1.2, ease: "expo.inOut" }, 1.55)
+                .to(halves[1], { yPercent: 100, duration: 1.2, ease: "expo.inOut" }, 1.55)
+                .to(rule, { opacity: 0, duration: 0.5, ease: "power2.out" }, 1.65)
+                .add(() => facadeIntro(0), 1.75);
+        });
     } else {
         loader?.remove();
         facadeIntro(0.1);
@@ -373,14 +454,16 @@
     // rounded corners, then settles to full bleed. Nothing is cropped away first.
     gsap.fromTo(
         frameEl,
-        { scale: 0.86, y: 60, clipPath: "inset(0% 0% 0% 0% round 28px)", filter: "brightness(.55)" },
+        // (no animated clip-path: re-clipping the live 3D frame every scroll step stuttered)
+        { scale: 0.86, y: 60, "--dim": 0.45 },
         {
             scale: 1,
             y: 0,
-            clipPath: "inset(0% 0% 0% 0% round 0px)",
-            filter: "brightness(1)",
+            "--dim": 0,
             ease: "power2.out",
-            scrollTrigger: { trigger: frameEl, start: "top bottom", end: "top 10%", scrub: 0.6 },
+            // Tied directly to the scroll position (Lenis already smooths it): a lagging
+            // scrub kept the plan moving after the page stopped, so it seemed to bounce.
+            scrollTrigger: { trigger: frameEl, start: "top bottom", end: "top 10%", scrub: true },
         },
     );
 
@@ -417,32 +500,97 @@
         });
     });
 
-    // ------------------------------------------------------------------ rooms: cards rise in turn
-    ST.batch($$(".room-card"), {
-        start: "top 90%",
-        once: true,
-        onEnter: (b) =>
-            gsap.from(b, {
-                y: 60,
-                opacity: 0,
-                duration: 1.3,
-                stagger: 0.1,
-                ease: "expo.out",
-                clearProps: "transform,opacity",
-            }),
-    });
+    // ------------------------------------------------------------------ rooms: the picture follows the text
+    {
+        const stageImgs = $$(".room-stage-frame img");
+        const steps = $$(".room-step");
+        const count = $(".room-stage-count b");
+        const caption = $(".room-stage-title");
+        const show = (i) => {
+            stageImgs.forEach((im, k) => im.classList.toggle("is-active", k === i));
+            steps.forEach((st, k) => st.classList.toggle("is-active", k === i));
+            if (count) count.textContent = String(i + 1).padStart(2, "0");
+            if (caption && stageImgs[i]) caption.textContent = stageImgs[i].dataset.title || "";
+        };
+        // Whichever room's title sits nearest the middle of the open screen is the one shown,
+        // measured live on every scroll, so the picture and the clear text always agree. On
+        // one-column screens the picture pins over the top, so "the middle" is the space below it.
+        const stage = $(".room-stage");
+        const titles = steps.map((st) => $("h3", st));
+        let current = 0,
+            queued = 0;
+        const pick = () => {
+            queued = 0;
+            const one = matchMedia("(max-width: 900px)").matches;
+            const top = one ? stage.getBoundingClientRect().bottom : 64;
+            const mid = (top + innerHeight) / 2;
+            let best = 0,
+                gap = Infinity;
+            titles.forEach((t, i) => {
+                const r = t.getBoundingClientRect();
+                const d = Math.abs(r.top + r.height / 2 - mid);
+                if (d < gap) (gap = d), (best = i);
+            });
+            if (best !== current) show((current = best));
+        };
+        const queue = () => queued || (queued = requestAnimationFrame(pick));
+        addEventListener("scroll", queue, { passive: true });
+        addEventListener("resize", queue);
+        pick();
+    }
 
-    // ------------------------------------------------------------------ screening: the screen lights up
-    gsap.fromTo(
-        ".screen-frame",
-        { scale: 0.9, filter: "brightness(.35)" },
-        {
-            scale: 1,
-            filter: "brightness(1)",
-            ease: "power2.out",
-            scrollTrigger: { trigger: ".screen", start: "top 90%", end: "top 30%", scrub: 0.6 },
-        },
-    );
+    // ------------------------------------------------------------------ screening: title first, then the film
+    // The screen arrives veiled, the film only glimmering through behind its title. Pinned in
+    // place, it swells up to the header line, the title lifts away and the veil clears to the
+    // film, then the screen settles back to its size.
+    {
+        const frame = $(".screen-frame");
+        const screenTitle = $(".screen-title");
+        if (motion) {
+            gsap.from(screenTitle.children, {
+                opacity: 0,
+                y: 26,
+                stagger: 0.15,
+                ease: "power2.out",
+                scrollTrigger: { trigger: ".screen", start: "top 85%", end: "top 35%", scrub: true },
+            });
+            // The screen holds centred in the space below the header and swells only until it
+            // meets the header's bottom line (or the page edges), never cropped.
+            const barH = () => $(".bar").offsetHeight;
+            const fill = () =>
+                Math.max(
+                    1,
+                    Math.min(innerWidth / frame.offsetWidth, (innerHeight - barH()) / frame.offsetHeight),
+                );
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: ".screen",
+                    start: () => "center " + (innerHeight + barH()) / 2 + "px",
+                    // a shorter hold on phones, where the screen is small
+                    end: () => (innerWidth <= 700 ? "+=100%" : "+=170%"),
+                    pin: true,
+                    scrub: true,
+                    invalidateOnRefresh: true,
+                },
+            })
+                .to(frame, { scale: fill, borderRadius: 0, duration: 0.35, ease: "power2.inOut" }, 0)
+                // explicit from-values: a dark, blurred veil the film only glimmers through,
+                // and a sharp title, both set from the start
+                .fromTo(
+                    screenTitle,
+                    { opacity: 1, filter: "blur(0px)" },
+                    { opacity: 0, filter: "blur(10px)", duration: 0.14, ease: "power1.in" },
+                    0.3,
+                )
+                .fromTo(
+                    frame,
+                    { "--dim": 0.62, "--blur": 14 },
+                    { "--dim": 0, "--blur": 0, duration: 0.16, ease: "power1.inOut" },
+                    0.32,
+                )
+                .to(frame, { scale: 1, borderRadius: 3, duration: 0.35, ease: "power2.inOut" }, 0.65);
+        } else screenTitle.remove();
+    }
     gsap.fromTo(
         ".screen-spill",
         { opacity: 0 },
@@ -459,7 +607,8 @@
     statement.replaceChildren();
     words.forEach((w, i) => {
         statement.append(el("span", "w", w));
-        if (i < words.length - 1) statement.append(" ");
+        // a sentence break after the comma, so the line reads as two clauses
+        if (i < words.length - 1) statement.append(/[,.]$/.test(w) ? document.createElement("br") : " ");
     });
     const wordEls = $$(".w", statement);
     wordEls.forEach((w) => w.style.setProperty("--o", 0.12));
@@ -480,42 +629,73 @@
     });
 
     // ------------------------------------------------------------------ contact
-    gsap.from(".ct-line > span", {
-        yPercent: 110,
-        duration: 1.4,
-        stagger: 0.12,
-        ease: "expo.out",
-        scrollTrigger: { trigger: ".contact-title", start: "top 85%", once: true },
-    });
+    // The title's letters rise into place one after another with the scroll (and sink back
+    // when scrolling up), each tipping upright as it lands.
+    if (motion) {
+        const title = $(".contact-title");
+        const label = title.textContent.replace(/\s+/g, " ").trim();
+        const chars = [];
+        const walk = (node) => {
+            for (const n of [...node.childNodes]) {
+                if (n.nodeType === 1) {
+                    walk(n);
+                    continue;
+                }
+                if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+                const frag = document.createDocumentFragment();
+                for (const c of n.textContent) {
+                    if (c === " ") {
+                        frag.append(" ");
+                        continue;
+                    }
+                    const s = el("span", "ch", c);
+                    s.setAttribute("aria-hidden", "true");
+                    chars.push(s);
+                    frag.append(s);
+                }
+                n.replaceWith(frag);
+            }
+        };
+        walk(title);
+        title.setAttribute("aria-label", label);
+        gsap.fromTo(
+            chars,
+            { yPercent: 115, rotate: 8, opacity: 0 },
+            {
+                yPercent: 0,
+                rotate: 0,
+                opacity: 1,
+                stagger: 0.05,
+                ease: "power3.out",
+                scrollTrigger: { trigger: title, start: "top 92%", end: "top 30%", scrub: true },
+            },
+        );
+    }
 
-    // ------------------------------------------------------------------ a gentle catch at each section
-    // When scrolling comes to rest close to where a section begins, the page eases the
-    // last little way so that section sits squarely on screen.
+    // ------------------------------------------------------------------ a gentle catch at the floor plan
+    // When scrolling comes to rest with the floor plan nearly filling the screen, the page
+    // eases the last little way so the plan sits squarely in view. Only here, and only once
+    // the wheel has settled, so it never tugs against a scroll still under way.
     if (lenis) {
-        const stops = () =>
-            [$("#rooms"), $("#screening"), $("#studio"), $("#contact"), frameEl].map(
-                (n) => n.getBoundingClientRect().top + scrollY,
-            );
-        let settleTimer = 0,
-            settling = false;
-        lenis.on("scroll", ({ velocity }) => {
-            clearTimeout(settleTimer);
-            if (settling || museumHold || Math.abs(velocity) > 0.4) return;
-            settleTimer = setTimeout(() => {
-                if (museumHold) return;
-                const y = lenis.scroll,
-                    range = innerHeight * 0.22;
-                let best = null;
-                for (const t of stops())
-                    if (Math.abs(t - y) < range && (best === null || Math.abs(t - y) < Math.abs(best - y))) best = t;
-                if (best === null || Math.abs(best - y) < 2) return;
-                settling = true;
-                lenis.scrollTo(best, {
+        let catchTimer = 0,
+            catching = false;
+        addEventListener("scroll", () => {
+            clearTimeout(catchTimer);
+            if (catching || museumHold || Math.abs(lenis.velocity || 0) > 0.5) return;
+            catchTimer = setTimeout(() => {
+                // where the plan sits at rest (its own box is still mid-zoom while arriving)
+                const section = frameEl.parentElement;
+                const rest =
+                    section.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(section).paddingTop);
+                const top = rest - scrollY;
+                if (museumHold || Math.abs(top) < 2 || Math.abs(top) > innerHeight * 0.28) return;
+                catching = true;
+                lenis.scrollTo(rest, {
                     duration: 0.9,
                     easing: (t) => 1 - Math.pow(1 - t, 3),
-                    onComplete: () => (settling = false),
+                    onComplete: () => (catching = false),
                 });
-                setTimeout(() => (settling = false), 1100);
+                setTimeout(() => (catching = false), 1100);
             }, 160);
         });
     }

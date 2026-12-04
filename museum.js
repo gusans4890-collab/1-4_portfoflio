@@ -849,8 +849,8 @@ document.querySelector("#zoomOut").onclick = () => zoomMap(1 / 1.2);
 if (document.documentElement.classList.contains("embedded-gallery")) {
     // Embedded on the homepage:
     //  · floor plan — the wheel passes through, so the page scrolls up and down freely;
-    //  · inside a room or a work detail — the museum holds the page so looking around
-    //    never slides it to another section. Going back to the floor plan lets go.
+    //  · inside a room, a work detail or the 360° tour — the museum holds the page so looking
+    //    around never slides it to another section. Going back to the floor plan lets go.
     const target = location.origin === "null" ? "*" : location.origin;
     const root = document.documentElement;
     let engaged = false;
@@ -860,7 +860,8 @@ if (document.documentElement.classList.contains("embedded-gallery")) {
     lock.innerHTML =
         '<span class="museum-lock-dot" aria-hidden="true"></span><span class="museum-lock-text">전시실 관람 중 · 지도로 돌아가면 페이지 스크롤이 풀려요</span>';
     document.body.append(lock);
-    const viewing = () => document.body.classList.contains("in-room") || dialog.open;
+    const viewing = () =>
+        document.body.classList.contains("in-room") || dialog.open || root.classList.contains("tour-open");
     function setEngaged(on) {
         if (engaged === on) return;
         engaged = on;
@@ -870,6 +871,7 @@ if (document.documentElement.classList.contains("embedded-gallery")) {
     const sync = () => setEngaged(viewing());
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     new MutationObserver(sync).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class"] });
     // Clicking the page outside lets go; coming back into a room holds again.
     window.addEventListener("blur", () => setEngaged(false));
     document.addEventListener("pointerdown", sync, true);

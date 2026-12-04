@@ -24,9 +24,6 @@
         <link rel="stylesheet" href="site.css" />
         <script>
             document.documentElement.classList.add("js");
-            try {
-                if (sessionStorage.getItem("muse-intro")) document.documentElement.classList.add("intro-seen");
-            } catch (e) {}
         </script>
     </head>
     <body>
@@ -34,22 +31,39 @@
         <div class="grain" aria-hidden="true"></div>
 
         <div class="loader" aria-hidden="true">
-            <div class="loader-word"><span>M</span><span>U</span><span>S</span><span>E</span></div>
+            <div class="loader-count"><span class="loader-num">1</span><small>%</small></div>
             <i class="loader-rule"></i>
-            <div class="loader-meta"><span>Hyunmun Jang Design Museum</span><span class="loader-count">000</span></div>
+            <div class="loader-meta"><span>MUSE</span><span>Hyunmun Jang Design Museum</span></div>
         </div>
 
         <header class="bar">
             <a class="mark" href="#top" aria-label="MUSE 처음으로">MUSE<i></i></a>
             <nav class="bar-nav" aria-label="주 메뉴">
-                <a href="#exhibition">Museum</a>
+                <a href="#studio">Studio</a>
                 <a href="#rooms">Rooms</a>
                 <a href="#screening">Screening</a>
-                <a href="#studio">Studio</a>
+                <a href="#exhibition">Museum</a>
                 <a href="#contact">Contact</a>
             </nav>
             <a class="bar-enter" href="#exhibition">전시관 입장</a>
+            <button class="bar-menu" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="메뉴 열기">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <path class="bar-menu-line bar-menu-line--top" d="M4 6.5h16" />
+                    <path class="bar-menu-line bar-menu-line--mid" d="M4 12h16" />
+                    <path class="bar-menu-line bar-menu-line--bottom" d="M4 17.5h16" />
+                </svg>
+            </button>
         </header>
+        <div class="menu-panel" id="menu-panel" hidden>
+            <nav aria-label="전체 메뉴">
+                <a class="menu-panel-link" style="--i: 0" href="#studio">Studio<small>스튜디오</small></a>
+                <a class="menu-panel-link" style="--i: 1" href="#rooms">Rooms<small>전시실</small></a>
+                <a class="menu-panel-link" style="--i: 2" href="#screening">Screening<small>상영관</small></a>
+                <a class="menu-panel-link" style="--i: 3" href="#exhibition">Museum<small>전시관</small></a>
+                <a class="menu-panel-link" style="--i: 4" href="#contact">Contact<small>연락처</small></a>
+                <a class="menu-panel-enter" style="--i: 5" href="#exhibition">전시관 입장</a>
+            </nav>
+        </div>
 
         <main>
             <!-- The facade: a doorway into the museum -->
@@ -92,113 +106,101 @@
                 </div>
             </section>
 
-            <!-- The museum itself: the 3D floor plan, opening out of the arch -->
-            <section class="museum" id="exhibition" data-label="Museum">
-                <header class="museum-head">
-                    <p class="no">N° 00 <i></i> The Floor Plan</p>
-                    <nav class="ex-rooms" aria-label="전시실 바로가기">
-                        <a href="exhibition.html?embedded=1#museum" target="exhibitionFrame">Floor plan</a>
-                        <a href="exhibition.html?embedded=1#room/paper" target="exhibitionFrame">Graphic Studio</a>
-                        <a href="exhibition.html?embedded=1#room/web" target="exhibitionFrame">Web Gallery</a>
-                        <a href="exhibition.html?embedded=1#room/media" target="exhibitionFrame">Media Chamber</a>
-                        <a href="exhibition.html?embedded=1#room/cinema" target="exhibitionFrame">Motion Hall</a>
-                    </nav>
-                </header>
-                <div class="ex-frame">
-                    <iframe
-                        name="exhibitionFrame"
-                        title="MUSE 온라인 전시관"
-                        src="exhibition.html?embedded=1"
-                        loading="lazy"
-                    ></iframe>
+            <!-- Studio -->
+            <section class="statement" id="studio" data-label="Studio">
+                <p class="no">N° 01 <i></i> Studio</p>
+                <p class="statement-text">브랜드의 이미지를 만들고, 웹과 영상으로 확장합니다.</p>
+                <div class="statement-foot">
+                    <p>
+                        그래픽, 웹, 모션 작업 전부를<br class="mb" /> 한 채의 미술관에 걸었습니다.<br />
+                        지도에서 전시실을 고르고,<br class="mb" /> 벽을 따라 걸으며 작품을 열어보세요.
+                    </p>
+                    <p class="signature">Hyunmun Jang<span>Designer, Seoul</span></p>
                 </div>
+                <ol class="visit" aria-label="관람 방법">
+                    <li>
+                        <span>i.</span><strong>지도</strong>
+                        <p>다섯 개의 전시실이 이어진<br class="mb" /> 입체 평면도에서 시작합니다.</p>
+                    </li>
+                    <li>
+                        <span>ii.</span><strong>전시실</strong>
+                        <p>전시실을 누르면 360° 공간으로<br class="mb" /> 들어가 벽을 따라 둘러봅니다.</p>
+                    </li>
+                    <li>
+                        <span>iii.</span><strong>작품</strong>
+                        <p>작품을 누르면 크게 보고,<br class="mb" /> 사이트는 새 창으로 열립니다.</p>
+                    </li>
+                </ol>
             </section>
 
-            <!-- The rooms -->
+            <!-- The rooms: the picture holds still on the left while each room's text rises past it -->
             <section class="rooms" id="rooms" data-label="Rooms">
                 <header class="section-head">
-                    <p class="no">N° 01 <i></i> The Collection</p>
-                    <h2 class="display" data-split>Five <em>Rooms</em></h2>
+                    <p class="no">N° 02 <i></i> The Collection</p>
+                    <h2 class="display" data-split>The <em>Galleries</em></h2>
                     <p class="lede">
-                        그래픽부터 숏폼, 포트폴리오 필름까지. 다섯 개의 전시실을 고르면 미술관 안의 그 방으로 바로
-                        들어갑니다.
+                        다섯 개의 전시실, 서른세 점의 작품.<br />
+                        미술관에 들어가기 전,<br class="mb" /> 방마다 걸린 대표작을 먼저 만나보세요.
                     </p>
                 </header>
-                <div class="room-grid">
-                    <a
-                        class="room-card"
-                        href="exhibition.html?embedded=1#room/paper"
-                        target="exhibitionFrame"
-                        data-cursor="ENTER"
-                    >
-                        <figure>
-                            <img src="assets/rooms/graphic.jpg" alt="Graphic Studio 전시실 내부" loading="lazy" />
-                        </figure>
-                        <span class="rc-no">N° 01</span>
-                        <span class="rc-body">
-                            <strong>Graphic Studio</strong><i></i><small>이미지·디자인 · 6 Works</small>
-                        </span>
-                    </a>
-                    <a
-                        class="room-card"
-                        href="exhibition.html?embedded=1#room/web"
-                        target="exhibitionFrame"
-                        data-cursor="ENTER"
-                    >
-                        <figure><img src="assets/rooms/web.jpg" alt="Web Gallery 전시실 내부" loading="lazy" /></figure>
-                        <span class="rc-no">N° 02</span>
-                        <span class="rc-body"
-                            ><strong>Web Gallery</strong><i></i><small>웹사이트 · 9 Works</small></span
-                        >
-                    </a>
-                    <a
-                        class="room-card"
-                        href="exhibition.html?embedded=1#room/media"
-                        target="exhibitionFrame"
-                        data-cursor="ENTER"
-                    >
-                        <figure>
-                            <img src="assets/rooms/media.jpg" alt="Media Chamber 전시실 내부" loading="lazy" />
-                        </figure>
-                        <span class="rc-no">N° 03</span>
-                        <span class="rc-body"
-                            ><strong>Media Chamber</strong><i></i><small>미디어 · 12 Works</small></span
-                        >
-                    </a>
-                    <a
-                        class="room-card"
-                        href="exhibition.html?embedded=1#room/cinema"
-                        target="exhibitionFrame"
-                        data-cursor="ENTER"
-                    >
-                        <figure>
-                            <img src="assets/rooms/motion.jpg" alt="Motion Hall 전시실 내부" loading="lazy" />
-                        </figure>
-                        <span class="rc-no">N° 04</span>
-                        <span class="rc-body"><strong>Motion Hall</strong><i></i><small>모션 · 6 Works</small></span>
-                    </a>
-                    <a
-                        class="room-card"
-                        href="exhibition.html?embedded=1#museum"
-                        target="exhibitionFrame"
-                        data-cursor="ENTER"
-                        ㄴ
-                    >
-                        <figure>
-                            <img src="assets/rooms/screening.jpg" alt="Screening Room 상영관 내부" loading="lazy" />
-                        </figure>
-                        <span class="rc-no">N° 05</span>
-                        <span class="rc-body"
-                            ><strong>Screening Room</strong><i></i><small>상영관 · Portfolio Film</small></span
-                        >
-                    </a>
+                <div class="room-scroll">
+                    <div class="room-stage">
+                        <!-- Each room's signature work, hung like a print on a lit wall. Shown whole and
+                             never larger than the file itself, so it stays sharp. -->
+                        <div class="room-stage-frame">
+                            <img class="is-active" src="assets/banner1.jpg" alt="Pay Connect 배너 디자인" data-title="Pay Connect — Banner" />
+                            <img src="assets/sites/1-2_Marshall.jpg" alt="Marshall 웹사이트 메인 화면" data-title="Marshall — Website" loading="lazy" />
+                            <img src="assets/additional/house-no-news.jpg" alt="숏폼 영상 ‘집 팔고 주식 샀더니’" data-title="House &amp; Stocks — Short-form" loading="lazy" />
+                            <img src="media/arang.png" alt="모션 타이틀 ‘아랑 — 밀양의 원혼’" data-title="Arang — Motion Title" loading="lazy" />
+                            <img src="media/portfolio-first.jpg" alt="포트폴리오 필름 첫 장면 ‘A portfolio in motion.’" data-title="Portfolio Film — 2026" loading="lazy" />
+                            <span class="room-stage-count" aria-hidden="true"><b>01</b> / 05</span>
+                            <span class="room-stage-title" aria-hidden="true">Pay Connect — Banner</span>
+                        </div>
+                    </div>
+                    <ol class="room-steps">
+                        <li class="room-step is-active">
+                            <span class="rs-no">N° 01</span>
+                            <h3>Graphic Studio</h3>
+                            <small>이미지·디자인 · 6 Works</small>
+                            <i aria-hidden="true"></i>
+                            <p>브랜드의 첫인상을 만드는 디자인입니다.<br />포스터와 배너를 벽을 따라 걸었습니다.</p>
+                        </li>
+                        <li class="room-step">
+                            <span class="rs-no">N° 02</span>
+                            <h3>Web Gallery</h3>
+                            <small>웹사이트 · 9 Works</small>
+                            <i aria-hidden="true"></i>
+                            <p>직접 기획하고 만든 웹사이트 아홉 편.<br />작품을 누르면 실제 사이트가 열립니다.</p>
+                        </li>
+                        <li class="room-step">
+                            <span class="rs-no">N° 03</span>
+                            <h3>Media Chamber</h3>
+                            <small>미디어 · 12 Works</small>
+                            <i aria-hidden="true"></i>
+                            <p>경제 이야기를 담은 숏폼 열두 편입니다.<br />돈의 흐름을 짧은 호흡으로 풀었습니다.</p>
+                        </li>
+                        <li class="room-step">
+                            <span class="rs-no">N° 04</span>
+                            <h3>Motion Hall</h3>
+                            <small>모션 · 6 Works</small>
+                            <i aria-hidden="true"></i>
+                            <p>움직임으로 완성한 모션 그래픽 여섯 편.<br />글자와 이미지가 리듬을 따라 움직입니다.</p>
+                        </li>
+                        <li class="room-step">
+                            <span class="rs-no">N° 05</span>
+                            <h3>Screening Room</h3>
+                            <small>상영관 · Portfolio Film</small>
+                            <i aria-hidden="true"></i>
+                            <p>포트폴리오 필름을 상영하는 작은 극장.<br />영상 한 편으로 작업 전체를 돌아봅니다.</p>
+                        </li>
+                    </ol>
                 </div>
             </section>
 
             <!-- Now showing -->
             <section class="screening" id="screening" data-label="Screening">
                 <header class="section-head section-head--center">
-                    <p class="no">N° 02 <i></i> Now Showing</p>
+                    <p class="no">N° 03 <i></i> Now Showing</p>
                     <h2 class="display" data-split>The <em>Reel</em></h2>
                 </header>
                 <div class="screen">
@@ -209,24 +211,22 @@
                             playsinline
                             loop
                             preload="metadata"
-                            poster="media/musinsa.jpg"
-                            src="media/musinsa.mp4"
+                            poster="media/tesla.jpg"
+                            src="media/tesla.mp4"
                         ></video>
                     </div>
                     <div class="screen-spill" aria-hidden="true"></div>
+                    <!-- The title the screen opens on; it lifts away as the veil clears to the film. -->
+                    <div class="screen-title">
+                        <p>AI 기반 영상 콘텐츠 기획·제작 및 연출</p>
+                        <span>Made with AI — 3 Films</span>
+                    </div>
                 </div>
                 <div class="screen-foot">
                     <div class="reel-meta">
                         <span class="reel-index" id="slideCount">01 / 03</span>
-                        <span class="reel-name" id="sceneName">MUSINSA</span>
+                        <span class="reel-name" id="sceneName">Tesla</span>
                     </div>
-                    <a
-                        class="screen-open"
-                        id="screenOpen"
-                        href="exhibition.html?embedded=1#work/musinsa"
-                        target="exhibitionFrame"
-                        ><span class="play-dot"></span>전시관에서 감상하기</a
-                    >
                     <div class="reel-nav">
                         <button id="previous" type="button" aria-label="이전 영상">←</button>
                         <div class="reel-bars" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -235,31 +235,15 @@
                 </div>
             </section>
 
-            <!-- Studio -->
-            <section class="statement" id="studio" data-label="Studio">
-                <p class="no">N° 03 <i></i> Studio</p>
-                <p class="statement-text">브랜드의 이미지를 만들고, 웹과 영상으로 확장합니다.</p>
-                <div class="statement-foot">
-                    <p>
-                        그래픽, 웹, 모션 작업 전부를 한 채의 미술관에 걸었습니다. 지도에서 전시실을 고르고, 벽을 따라
-                        걸으며 작품을 열어보세요.
-                    </p>
-                    <p class="signature">Hyunmun Jang<span>Designer, Seoul</span></p>
+            <!-- The museum itself: the 3D floor plan -->
+            <section class="museum" id="exhibition" data-label="Museum">
+                <div class="ex-frame">
+                    <iframe
+                        name="exhibitionFrame"
+                        title="MUSE 온라인 전시관"
+                        src="exhibition.html?embedded=1"
+                    ></iframe>
                 </div>
-                <ol class="visit" aria-label="관람 방법">
-                    <li>
-                        <span>i.</span><strong>지도</strong>
-                        <p>다섯 개의 전시실이 이어진 입체 평면도에서 시작합니다.</p>
-                    </li>
-                    <li>
-                        <span>ii.</span><strong>전시실</strong>
-                        <p>전시실을 누르면 360° 공간으로 들어가 벽을 따라 둘러봅니다.</p>
-                    </li>
-                    <li>
-                        <span>iii.</span><strong>작품</strong>
-                        <p>작품을 누르면 크게 보고, 사이트는 새 창으로 열립니다.</p>
-                    </li>
-                </ol>
             </section>
 
             <!-- Contact -->
@@ -275,7 +259,6 @@
                     <a class="contact-link" href="https://github.com/gusans4890-collab" target="_blank" rel="noopener"
                         ><span>GitHub</span><i>↗</i></a
                     >
-                    <a class="contact-top" href="#top">처음으로 ↑</a>
                 </div>
             </section>
         </main>

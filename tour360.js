@@ -5536,7 +5536,12 @@
         // A welcome in the subtitle bar in place of the floor-sign notice, before the walk.
         clearTimeout(toastTimer);
         toast.classList.remove("is-on");
-        title("Welcome", "MUSE 디자인 미술관에 오신 것을 환영합니다", "천천히 둘러보시길 바랍니다");
+        // phones show only the title line, so it is kept to one short word there
+        title(
+            "Welcome",
+            innerWidth <= 600 ? "환영합니다" : "MUSE 디자인 미술관에 오신 것을 환영합니다",
+            "천천히 둘러보시길 바랍니다",
+        );
         await hold(3600, token);
         if (cinema !== token) return;
         let step = Math.max(0, ORDER.indexOf(roomAt(pos.x, pos.z)));

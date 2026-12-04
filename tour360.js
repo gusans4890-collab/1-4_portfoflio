@@ -5879,6 +5879,10 @@
         if (mode === "closed") return;
         const dt = Math.min(0.05, (now - (last || now)) / 1000);
         last = now;
+        // On the plan, an up/down swipe scrolls the page (only a sideways drag turns the
+        // model); inside the tour every touch belongs to the view.
+        const touchMode = mode === "overview" ? "pan-y" : "none";
+        if (canvas.style.touchAction !== touchMode) canvas.style.touchAction = touchMode;
         if (mode === "overview") return overviewFrame(now, dt);
         if (mode === "descent" || mode === "ascent") return travelFrame(now, dt);
         if (glide) {

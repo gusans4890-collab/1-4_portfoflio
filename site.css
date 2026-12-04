@@ -689,40 +689,67 @@ html.menu-open body {
     gap: 12px;
     color: var(--fg);
 }
-/* Scroll cue: the word, and a hairline with light running down it. */
+/* Scroll cue: a slim brass capsule with a point of light gliding down inside it, and an
+   italic line beneath, quiet as a gallery caption. */
 .scroll-cue {
     gap: 14px;
 }
-.scroll-cue .enter-text {
-    font: 500 12px/1 var(--sans);
-    letter-spacing: 0.42em;
-    margin-right: -0.42em;
-    text-transform: uppercase;
-    color: var(--brass-hi);
-}
-.cue-line {
+.cue-capsule {
     position: relative;
-    width: 1px;
-    height: 64px;
-    overflow: hidden;
-    background: rgba(196, 163, 116, 0.22);
+    width: 22px;
+    height: 36px;
+    border: 1px solid rgba(196, 163, 116, 0.7);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 0 8px rgba(226, 200, 151, 0.08),
+        0 0 18px rgba(226, 200, 151, 0.1);
+    transition:
+        border-color 0.5s,
+        box-shadow 0.5s;
 }
-.cue-line i {
+.cue-capsule i {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 45%;
-    background: linear-gradient(rgba(226, 200, 151, 0), var(--brass-hi));
-    animation: cue-run 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+    left: 50%;
+    top: 7px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--brass-hi);
+    box-shadow: 0 0 6px rgba(240, 214, 160, 0.9);
+    animation: cue-glide 2.4s cubic-bezier(0.55, 0, 0.35, 1) infinite;
 }
-@keyframes cue-run {
+@keyframes cue-glide {
     0% {
-        transform: translateY(-100%);
+        transform: translateY(0);
+        opacity: 0;
+    }
+    18% {
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
     }
     100% {
-        transform: translateY(230%);
+        transform: translateY(16px);
+        opacity: 0;
     }
+}
+.scroll-cue .enter-text {
+    font: italic 400 17px/1 var(--serif);
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: rgba(236, 230, 218, 0.78);
+    transition: color 0.5s;
+}
+.scroll-cue:hover .cue-capsule {
+    border-color: var(--brass-hi);
+    box-shadow:
+        inset 0 0 10px rgba(226, 200, 151, 0.18),
+        0 0 24px rgba(226, 200, 151, 0.25);
+}
+.scroll-cue:hover .enter-text {
+    color: var(--brass-hi);
 }
 .enter-ring {
     width: 64px;
@@ -1477,7 +1504,7 @@ html:not(.js) .screen-title {
     }
     .grain,
     .enter-ring i,
-    .cue-line i {
+    .cue-capsule i {
         animation: none;
     }
     *,

@@ -5830,23 +5830,9 @@
         langKey.setAttribute("aria-label", mapLang === "ko" ? "미니맵 영문으로 보기" : "미니맵 한글로 보기");
         drawMap();
     };
-    // Map size: three steps, remembered for this viewer.
-    const MAP_SIZES = [170, 190, 225, 270],
-        MAP_SIZE_KEY = "muse-map-size-v2";
-    let mapSize = 2;
-    try {
-        const saved = localStorage.getItem(MAP_SIZE_KEY);
-        if (saved !== null) {
-            const v = Number(saved);
-            if (Number.isInteger(v) && v >= 0 && v < MAP_SIZES.length) mapSize = v;
-        } else {
-            const previous = localStorage.getItem("muse-map-size");
-            if (previous !== null) {
-                const v = Number(previous);
-                if (Number.isInteger(v) && v >= 0 && v < MAP_SIZES.length - 1) mapSize = v + 1;
-            }
-        }
-    } catch {}
+    // Start the tour with the smallest map; viewers can enlarge it as needed.
+    const MAP_SIZES = [170, 190, 225, 270];
+    let mapSize = 0;
     const zoomKeys = [...tour.querySelectorAll(".tour-map-zoom")];
     function setMapSize(n, redraw = true) {
         mapSize = Math.max(0, Math.min(MAP_SIZES.length - 1, n));
@@ -5854,9 +5840,6 @@
         zoomKeys.forEach(
             (b) => (b.disabled = Number(b.dataset.step) > 0 ? mapSize === MAP_SIZES.length - 1 : mapSize === 0),
         );
-        try {
-            localStorage.setItem(MAP_SIZE_KEY, String(mapSize));
-        } catch {}
         if (redraw) drawMap();
     }
     zoomKeys.forEach(

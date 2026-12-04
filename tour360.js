@@ -5779,7 +5779,9 @@
             const feature = WALL_TEXTS[i];
             if (feature && cinema === token) {
                 title(h.en, "", "");
-                await moveTo(feature.x, feature.z, feature.yaw, 0, null, { speed: 2.1 });
+                const options =
+                    i === 2 ? { speed: 2.1, linear: true, turn: "right" } : { speed: 2.1 };
+                await moveTo(feature.x, feature.z, feature.yaw, 0, null, options);
                 if (cinema !== token) break;
                 title(h.en, feature.title, feature.sub);
                 await hold(3600, token);

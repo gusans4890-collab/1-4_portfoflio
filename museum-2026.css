@@ -31,16 +31,16 @@ html.embedded-gallery body {
 #museum .atlas-title .eyebrow {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 5px;
     margin: 0;
     color: var(--m-brass);
-    font: 500 12.5px/1 var(--m-sans);
-    letter-spacing: 0.28em;
+    font: 500 clamp(19px, 5.4vw, 21px)/1 var(--m-sans);
+    letter-spacing: 0.045em;
     text-transform: uppercase;
 }
 #museum .atlas-title .eyebrow::after {
     content: "";
-    width: 40px;
+    width: 26px;
     height: 1px;
     background: currentColor;
     opacity: 0.6;
@@ -83,7 +83,13 @@ html.embedded-gallery body {
     transition:
         background-color 0.35s var(--m-ease),
         color 0.35s,
-        border-color 0.35s;
+        border-color 0.35s,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+#museum .room-controls button,
+#museum .walk-tools button {
+    border-color: rgba(196, 163, 116, 0.42);
 }
 #museum .room-controls #zoomIn,
 #museum .room-controls #zoomOut {
@@ -92,18 +98,39 @@ html.embedded-gallery body {
     font-size: 15px;
     letter-spacing: 0;
 }
+#museum .room-controls button[aria-pressed="true"] {
+    background: rgba(13, 12, 10, 0.55);
+    color: var(--m-ivory);
+    border-color: rgba(196, 163, 116, 0.42);
+}
 #museum .room-controls button:hover,
 #museum .walk-tools button:hover,
-#museum .room-controls button[aria-pressed="true"] {
-    background: var(--m-ivory);
+#museum .room-controls button:focus-visible,
+#museum .walk-tools button:focus-visible {
+    background: var(--m-brass, #c4a374);
     color: var(--m-bg);
-    border-color: var(--m-ivory);
+    border-color: var(--m-brass, #c4a374);
+}
+#museum .room-controls button:focus-visible,
+#museum .walk-tools button:focus-visible {
+    outline: 1px solid var(--m-brass, #c4a374);
+    outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+    #museum .room-controls button:hover,
+    #museum .walk-tools button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
 }
 #museum .walk-tools,
 #walkHint {
     color: var(--m-mute);
     font: 400 13px/1.5 var(--m-sans);
     letter-spacing: 0.08em;
+}
+#museum #walkHint {
+    margin-right: 8px;
 }
 
 /* ---------------- room interior ---------------- */

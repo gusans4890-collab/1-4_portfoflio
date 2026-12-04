@@ -21,7 +21,7 @@
     };
 
     // ------------------------------------------------------------------ the reel, on the screening-room screen
-    const reelSlugs = ["tesla", "arang", "musinsa"];
+    const reelSlugs = ["hand", "musinsa", "arang"];
     const scenes = reelSlugs.map((slug) => works.find((w) => w.slug === slug)).filter(Boolean);
     const screenVideo = $(".screen-video");
     const bars = $$(".reel-bars i");

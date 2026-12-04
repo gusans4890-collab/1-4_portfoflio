@@ -101,6 +101,7 @@ html.tour-open .museum-lock {
 .tour-heading {
     pointer-events: none !important;
     text-shadow: 0 1px 18px rgba(0, 0, 0, 0.55);
+    transform: translateY(9px);
 }
 .tour-eyebrow {
     margin: 0 0 6px;
@@ -250,14 +251,24 @@ html.tour-open .museum-lock {
     .tour .tour-map {
         position: relative;
     }
-    /* 한/EN and the size keys: a small row inside the map, along the garden strip */
+    /* EN stays at the left; map zoom controls stay together on the right. */
     .tour .tour-map .tour-map-keys {
         position: absolute;
-        top: 14px;
-        right: 16px;
-        display: flex;
-        flex-direction: row-reverse;
-        gap: 5px;
+        top: 17px;
+        left: 21.5px;
+        right: 21.5px;
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) 26px 26px;
+        gap: 3px;
+    }
+    .tour .tour-map .tour-map-lang {
+        grid-column: 1;
+    }
+    .tour .tour-map .tour-map-zoom[data-step="1"] {
+        grid-column: 3;
+    }
+    .tour .tour-map .tour-map-zoom[data-step="-1"] {
+        grid-column: 4;
     }
     .tour .tour-map .tour-map-lang,
     .tour .tour-map .tour-map-zoom {
@@ -298,7 +309,7 @@ html.tour-open .museum-lock {
 }
 .tour-map canvas {
     display: block;
-    width: var(--map-w, 205px);
+    width: var(--map-w, 225px);
     height: auto;
     cursor: pointer;
 }
@@ -321,11 +332,22 @@ html.tour-open .museum-lock {
 .tour-rooms button span {
     font: italic 400 17px/1 var(--m-serif);
     letter-spacing: 0;
+    transition: color 0.25s ease;
 }
 .tour-rooms button small {
     font: 500 13px/1 var(--m-sans);
     letter-spacing: 0.12em;
     opacity: 0.82;
+    transition: color 0.25s ease;
+}
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) {
+    background: rgba(16, 14, 12, 0.52);
+    border-color: rgba(196, 163, 116, 0.42);
+    color: var(--m-brass, #c4a374);
+}
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) span,
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) small {
+    color: var(--m-brass, #c4a374);
 }
 /* The room you are standing in: a lit brass plate with dark lettering. */
 .tour .tour-rooms button[aria-current="true"] {
@@ -390,6 +412,65 @@ html.tour-open .museum-lock {
     font: 400 15px/1 var(--m-sans);
     color: var(--m-brass, #c4a374);
     letter-spacing: 0.08em;
+}
+.tour-controls-hint {
+    position: absolute;
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 18px);
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid rgba(196, 163, 116, 0.4);
+    border-radius: 12px;
+    background: rgba(12, 11, 9, 0.76);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--m-ivory, #ece6da);
+    font: 600 11px/1 var(--m-sans);
+    letter-spacing: 0.08em;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -5px);
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0s linear 0.25s;
+}
+.tour-controls-hint > span {
+    white-space: nowrap;
+}
+.tour-controls-hint.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+}
+.tour-keyboard {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+}
+.tour-keyboard > div {
+    display: flex;
+    gap: 3px;
+}
+.tour-keyboard kbd {
+    display: grid;
+    width: 23px;
+    height: 22px;
+    place-items: center;
+    border: 1px solid rgba(236, 230, 218, 0.35);
+    border-radius: 5px;
+    background: rgba(236, 230, 218, 0.09);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+    color: inherit;
+    font: 600 11px/1 var(--m-sans);
 }
 
 /* Title card shown during the guided walk. */
@@ -513,7 +594,8 @@ html.tour-open .museum-lock {
 
 @media (max-width: 760px) {
     .tour-hint,
-    .tour-map {
+    .tour-map,
+    .tour-controls-hint {
         display: none;
     }
     .tour-bottom {
@@ -540,7 +622,7 @@ html.tour-open .museum-lock {
         font-size: 11px;
     }
 }
-/* "+" and "전시실": only on phones, where the less-used buttons fold behind them. */
+/* The menu and "전시실" keys are only shown on phones. */
 .tour-more,
 .tour-goto {
     display: none;
@@ -579,12 +661,12 @@ html.tour-open .museum-lock {
 .tour-more {
     order: 9;
 }
-/* All sizes: the less-used buttons (music, speed, view, full screen) fold behind "+" and rise
+/* The less-used buttons (music, speed, view, full screen) fold behind the menu key and rise
    above it in a column when it is pressed. */
     .tour .tour-actions {
         position: relative;
     }
-    /* "+" is a true circle with its cross drawn from two hairlines, so it sits dead centre. */
+    /* The menu key is a true circle with a centered three-line mark. */
     .tour .tour-actions .tour-more {
         display: inline-flex;
         align-items: center;
@@ -599,27 +681,37 @@ html.tour-open .museum-lock {
         position: relative;
         display: block;
         width: 14px;
-        height: 14px;
-        transition: transform 0.3s ease;
+        height: 10px;
     }
     .tour-more span::before,
     .tour-more span::after {
         content: "";
         position: absolute;
         left: 0;
-        top: calc(50% - 0.75px);
         width: 100%;
         height: 1.5px;
         border-radius: 1px;
         background: currentColor;
+        transition:
+            top 0.2s ease,
+            bottom 0.2s ease,
+            transform 0.2s ease;
+    }
+    .tour-more span::before {
+        top: 1px;
     }
     .tour-more span::after {
-        transform: rotate(90deg);
+        bottom: 1px;
     }
-    .tour-more[aria-expanded="true"] span {
+    .tour-more[aria-expanded="true"] span::before {
+        top: calc(50% - 0.75px);
         transform: rotate(45deg);
     }
-    /* Folded: hidden. Unfolded: a column rising out of "+", one button after another. */
+    .tour-more[aria-expanded="true"] span::after {
+        bottom: calc(50% - 0.75px);
+        transform: rotate(-45deg);
+    }
+    /* Folded: hidden. Unfolded: a column rising out of the menu key. */
     .tour-extras {
         position: absolute;
         right: 0;
@@ -640,7 +732,7 @@ html.tour-open .museum-lock {
         pointer-events: auto;
         animation: tour-more-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    /* nearest "+" first, then upward */
+    /* nearest the menu key first, then upward */
     .tour .tour-actions.is-open .is-extra:nth-child(2) {
         animation-delay: 0.05s;
     }
@@ -653,7 +745,7 @@ html.tour-open .museum-lock {
     .tour .tour-actions.is-open .is-extra:nth-child(5) {
         animation-delay: 0.2s;
     }
-    /* the full-screen key is round like "+" */
+    /* the full-screen key is round like the menu key */
     .tour .tour-actions .tour-full {
         width: 40px;
         padding: 0;
@@ -743,9 +835,11 @@ html.tour-open .museum-lock {
     .tour .tour-rooms button {
         display: none;
         min-height: 44px;
-        min-width: 150px;
-        padding: 0 16px;
+        width: max-content;
+        min-width: 0;
+        padding: 0 12px;
         border-radius: 12px;
+        white-space: nowrap;
     }
     .tour .tour-bottom.rooms-open .tour-rooms button {
         display: flex;
@@ -806,6 +900,7 @@ html.tour-open .museum-lock {
 }
 @media (prefers-reduced-motion: reduce) {
     .tour-caption,
+    .tour-controls-hint,
     .tour-loading,
     .tour-veil,
     .tour::after {
@@ -1048,6 +1143,7 @@ html.tour-open .museum-lock {
     font: 400 16px/1 var(--m-serif-kr, serif);
     letter-spacing: 0.16em;
     color: rgba(236, 230, 218, 0.78);
+    transition: color 0.3s;
 }
 .ov-index em {
     grid-column: 3;
@@ -1060,13 +1156,18 @@ html.tour-open .museum-lock {
 .ov-index button:focus-visible {
     padding-left: 12px;
     outline: none;
+    color: var(--m-brass, #c4a374);
+}
+.ov-index button.is-hover span,
+.ov-index button:focus-visible span {
+    color: var(--m-brass, #c4a374);
 }
 .ov-index button.is-hover i,
-.ov-index button.is-hover em {
+.ov-index button:focus-visible i {
     color: var(--m-ivory, #ece6da);
 }
 #museum .room-controls #modelView[aria-pressed="true"] {
-    border-color: var(--m-brass, #c4a374);
+    border-color: rgba(196, 163, 116, 0.42);
 }
 @media (max-width: 900px) {
     .ov-index {
@@ -1228,9 +1329,31 @@ html.tour-open .museum-lock {
     display: none !important;
 }
 .tour-film-full {
+    background: #0d0c0a !important;
+    border-color: rgba(236, 230, 218, 0.55) !important;
+    color: #f4efe6 !important;
+}
+.tour-film-full:hover,
+.tour-film-full:focus-visible {
     background: var(--m-brass, #c4a374) !important;
     border-color: var(--m-brass, #c4a374) !important;
     color: #0d0c0a !important;
+}
+.tour .tour-actions button:hover,
+.tour .tour-actions button:focus-visible {
+    background: var(--m-brass, #c4a374);
+    border-color: var(--m-brass, #c4a374);
+    color: #0d0c0a;
+}
+.tour .tour-goto:is(:hover, :focus-visible, :active),
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) {
+    background: var(--m-brass, #c4a374);
+    border-color: var(--m-brass, #c4a374);
+    color: #0d0c0a;
+}
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) span,
+.tour .tour-rooms button:is(:hover, :focus-visible, :active) small {
+    color: #0d0c0a;
 }
 
 /* Tour buttons keep their labels on one line; the hint makes way when space is short. */

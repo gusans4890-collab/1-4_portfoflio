@@ -45,6 +45,12 @@
     // The sweet spot in the centre aisle, framed so the screen fills the view.
     const VIEW_SPOT = { x: J.x, z: THEATER.z1 - 7.2 };
     const SPOT_PITCH = Math.atan((3.25 - EYE) / 6.5);
+    function theaterViewSpot() {
+        if (innerWidth > 760) return { x: VIEW_SPOT.x, z: VIEW_SPOT.z, pitch: SPOT_PITCH };
+        const z = Math.min(THEATER.z1 - 0.8, VIEW_SPOT.z + 2.6),
+            screenZ = THEATER.z0 + 0.06;
+        return { x: VIEW_SPOT.x, z, pitch: Math.atan((3.25 - EYE) / (z - screenZ)) };
+    }
     // Each room's way in: a point inside and its partner out in the hall.
     const GATES = [
         [
@@ -124,7 +130,7 @@
     tour.setAttribute("aria-modal", "true");
     tour.setAttribute("aria-label", "360° 가상 투어");
     tour.innerHTML = `
-        <canvas class="tour-canvas" tabindex="0" aria-label="360도 전시장. 드래그해 둘러보고, 바닥을 눌러 이동하고, 작품을 눌러 다가갑니다. 방향키로 걷고 Enter로 정면 작품을 엽니다."></canvas>
+        <canvas class="tour-canvas" tabindex="0" aria-label="360도 전시장. 드래그해 둘러보고, 바닥을 눌러 이동하고, 작품을 눌러 다가갑니다. W, A, S, D 또는 방향키로 걷고 Enter로 정면 작품을 엽니다."></canvas>
         <div class="tour-vignette" aria-hidden="true"></div>
         <div class="tour-site" hidden><iframe title="웹사이트 미리보기" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
         <div class="tour-top">
@@ -144,7 +150,18 @@
             <button class="tour-read-exit" type="button">나가기 <span aria-hidden="true">×</span></button>
         </div>
         <div class="tour-bottom">
-            <div class="tour-map"><canvas width="330" height="496" aria-label="미니맵. 전시실 이름을 눌러 그 방으로 이동합니다."></canvas><span class="tour-map-here" aria-hidden="true">현위치</span><div class="tour-map-keys"><button class="tour-map-lang" type="button" aria-label="미니맵 영문으로 보기">EN</button><button class="tour-map-zoom" type="button" data-step="1" aria-label="미니맵 크게">+</button><button class="tour-map-zoom" type="button" data-step="-1" aria-label="미니맵 작게">−</button></div></div>
+            <div class="tour-map">
+                <div class="tour-controls-hint" aria-hidden="true">
+                    <div class="tour-keyboard">
+                        <kbd>W</kbd>
+                        <div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+                    </div>
+                    <span>키보드로 이동</span>
+                </div>
+                <canvas width="330" height="496" aria-label="미니맵. 전시실 이름을 눌러 그 방으로 이동합니다."></canvas>
+                <span class="tour-map-here" aria-hidden="true">현위치</span>
+                <div class="tour-map-keys"><button class="tour-map-lang" type="button" aria-label="미니맵 영문으로 보기">EN</button><button class="tour-map-zoom" type="button" data-step="1" aria-label="미니맵 크게">+</button><button class="tour-map-zoom" type="button" data-step="-1" aria-label="미니맵 작게">−</button></div>
+            </div>
             <button class="tour-goto" type="button" aria-expanded="false" aria-label="전시실 이동 목록 열기"><i aria-hidden="true"></i>전시실</button>
             <nav class="tour-rooms" aria-label="전시실 이동"></nav>
             <div class="tour-actions">
@@ -171,6 +188,7 @@
     const mapCanvas = tour.querySelector(".tour-map canvas"),
         mapPen = mapCanvas.getContext("2d");
     const loading = tour.querySelector(".tour-loading");
+    const controlsHint = tour.querySelector(".tour-controls-hint");
     const autoButton = tour.querySelector(".tour-auto");
     const roomNav = tour.querySelector(".tour-rooms");
     const site = tour.querySelector(".tour-site"),
@@ -178,11 +196,17 @@
     const readBar = tour.querySelector(".tour-read");
     const toast = tour.querySelector(".tour-toast");
     let toastTimer = 0;
+    let controlsHintTimer = 0;
     function showToast(text, ms = 1000) {
         toast.textContent = text;
         toast.classList.add("is-on");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove("is-on"), ms);
+    }
+    function showControlsHint() {
+        controlsHint.classList.add("is-visible");
+        clearTimeout(controlsHintTimer);
+        controlsHintTimer = setTimeout(() => controlsHint.classList.remove("is-visible"), 3000);
     }
     ORDER.forEach((i) => {
         const h = halls[i];
@@ -1563,6 +1587,7 @@
         ]);
         art.group.add(m);
         art.placard = m;
+        m.userData.art = art;
     }
     // Fit the picture inside its slot like a framed print or a screen.
     function fitArt(art, aspect) {
@@ -2465,7 +2490,8 @@
             }),
         );
         spotMarker.rotation.x = -Math.PI / 2;
-        spotMarker.position.set(VIEW_SPOT.x, 0.006, VIEW_SPOT.z);
+        const viewSpot = theaterViewSpot();
+        spotMarker.position.set(viewSpot.x, 0.006, viewSpot.z);
         spotMarker.renderOrder = 4;
         scene.add(spotMarker);
         const label = textTexture(
@@ -2483,7 +2509,7 @@
             128,
             "#e2c28c",
         );
-        const tag = new T.Mesh(
+        spotTag = new T.Mesh(
             new T.PlaneGeometry(1.4, 0.175),
             new T.MeshBasicMaterial({
                 map: label,
@@ -2493,16 +2519,21 @@
                 opacity: 0.85,
             }),
         );
-        tag.rotation.x = -Math.PI / 2;
-        tag.position.set(VIEW_SPOT.x, 0.006, VIEW_SPOT.z + 0.75);
-        scene.add(tag);
-        spot([VIEW_SPOT.x, H - 0.1, VIEW_SPOT.z], [VIEW_SPOT.x, 0, VIEW_SPOT.z], 7, 0.16, "#ffe2b8", false, false);
+        spotTag.rotation.x = -Math.PI / 2;
+        spotTag.position.set(viewSpot.x, 0.006, viewSpot.z + 0.75);
+        scene.add(spotTag);
+        spot([viewSpot.x, H - 0.1, viewSpot.z], [viewSpot.x, 0, viewSpot.z], 7, 0.16, "#ffe2b8", false, false);
     }
-    let spotMarker = null;
-    const nearSpot = (p) => Math.hypot(p.x - VIEW_SPOT.x, p.z - VIEW_SPOT.z) < 0.85;
+    let spotMarker = null,
+        spotTag = null;
+    const nearSpot = (p) => {
+        const spot = theaterViewSpot();
+        return Math.hypot(p.x - spot.x, p.z - spot.z) < 0.85;
+    };
     function watchFromSpot() {
-        return moveTo(VIEW_SPOT.x, VIEW_SPOT.z, 0, SPOT_PITCH, null, {
-            exact: Math.hypot(pos.x - VIEW_SPOT.x, pos.z - VIEW_SPOT.z) < 0.05,
+        const spot = theaterViewSpot();
+        return moveTo(spot.x, spot.z, 0, spot.pitch, null, {
+            exact: Math.hypot(pos.x - spot.x, pos.z - spot.z) < 0.05,
         }).then((ok) => {
             if (!ok) return;
             setFov(64);
@@ -3920,7 +3951,7 @@
         ];
         theaterDoor = doors[0];
         for (const leaf of [theaterDoor.left, theaterDoor.right])
-            leaf.traverse((o) => o.isMesh && ((o.userData.door = true), doorMeshes.push(o)));
+            leaf.traverse((o) => o.isMesh && ((o.userData.door = "theater"), doorMeshes.push(o)));
         // The screening room's name on the hall side of its closed doors, split across
         // the two leaves so it reads whole until they part.
         const name = textTexture(
@@ -4011,6 +4042,8 @@
             return g;
         };
         doors.push({ left: front(-1), right: front(1), open: 0, leafW: frontW, cx: J.x, z: D, reach: 1.7, exit: true });
+        for (const leaf of [doors[1].left, doors[1].right])
+            leaf.traverse((o) => o.isMesh && ((o.userData.door = "exit"), doorMeshes.push(o)));
         // A parting word on the hall side of the front doors, split across the leaves.
         const farewell = textTexture(
             [
@@ -4222,7 +4255,8 @@
         playTheater(!(theaterFilm && !theaterFilm.paused));
     }
     function visitTheater() {
-        return moveTo(VIEW_SPOT.x, VIEW_SPOT.z, 0, SPOT_PITCH);
+        const spot = theaterViewSpot();
+        return moveTo(spot.x, spot.z, 0, spot.pitch);
     }
     function build() {
         renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
@@ -4559,6 +4593,93 @@
         for (let i = 1; i <= n; i++) if (wallAt(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n)) return false;
         return true;
     }
+    function routeWithinRoom(a, b, room) {
+        const bounds = ROOMS[room],
+            step = 0.4,
+            inset = RADIUS + 0.12,
+            minX = bounds.x0 + inset,
+            minZ = bounds.z0 + inset,
+            nx = Math.floor((bounds.x1 - inset - minX) / step) + 1,
+            nz = Math.floor((bounds.z1 - inset - minZ) / step) + 1;
+        const points = [],
+            ids = Array.from({ length: nx }, () => Array(nz).fill(-1));
+        for (let ix = 0; ix < nx; ix++)
+            for (let iz = 0; iz < nz; iz++) {
+                const point = { x: minX + ix * step, z: minZ + iz * step };
+                if (!canStand(point.x, point.z) || spaceAt(point.x, point.z) !== room) continue;
+                ids[ix][iz] = points.length;
+                points.push(point);
+            }
+        const clearRoomPath = (from, to) => {
+            const length = Math.hypot(to.x - from.x, to.z - from.z),
+                samples = Math.ceil(length / (step / 2));
+            for (let i = 1; i < samples; i++) {
+                const t = i / samples,
+                    x = from.x + (to.x - from.x) * t,
+                    z = from.z + (to.z - from.z) * t;
+                if (spaceAt(x, z) !== room || !canStand(x, z)) return false;
+            }
+            return pathClear(from.x, from.z, to.x, to.z);
+        };
+        const costs = new Float64Array(points.length).fill(Infinity),
+            previous = new Int32Array(points.length).fill(-1),
+            closed = new Uint8Array(points.length),
+            open = new Set();
+        for (let i = 0; i < points.length; i++) {
+            const distance = Math.hypot(points[i].x - a.x, points[i].z - a.z);
+            if (distance <= step * 1.5 && clearRoomPath(a, points[i])) {
+                costs[i] = distance;
+                open.add(i);
+            }
+        }
+        let destination = -1;
+        while (open.size) {
+            let current = -1,
+                best = Infinity;
+            for (const id of open) {
+                const point = points[id],
+                    score = costs[id] + Math.hypot(point.x - b.x, point.z - b.z);
+                if (score < best) ((best = score), (current = id));
+            }
+            open.delete(current);
+            closed[current] = 1;
+            if (clearRoomPath(points[current], b)) {
+                destination = current;
+                break;
+            }
+            const { x, z } = points[current],
+                ix = Math.round((x - minX) / step),
+                iz = Math.round((z - minZ) / step);
+            for (let dx = -1; dx <= 1; dx++)
+                for (let dz = -1; dz <= 1; dz++) {
+                    if (!dx && !dz) continue;
+                    const nextX = ix + dx,
+                        nextZ = iz + dz;
+                    if (nextX < 0 || nextX >= nx || nextZ < 0 || nextZ >= nz) continue;
+                    const next = ids[nextX][nextZ];
+                    if (next < 0 || closed[next] || !clearRoomPath(points[current], points[next])) continue;
+                    const candidate = costs[current] + Math.hypot(points[next].x - x, points[next].z - z);
+                    if (candidate < costs[next]) {
+                        costs[next] = candidate;
+                        previous[next] = current;
+                        open.add(next);
+                    }
+                }
+        }
+        if (destination < 0) return null;
+        const path = [b];
+        for (let id = destination; id >= 0; id = previous[id]) path.push(points[id]);
+        path.reverse();
+        path.unshift(a);
+        const taut = [path[0]];
+        for (let i = 0; i < path.length - 1; ) {
+            let j = path.length - 1;
+            while (j > i + 1 && !clearRoomPath(path[i], path[j])) j--;
+            taut.push(path[j]);
+            i = j;
+        }
+        return taut;
+    }
     function nearestStand(x, z) {
         if (canStand(x, z)) return { x, z };
         for (let r = 0.1; r < 4; r += 0.1)
@@ -4753,12 +4874,13 @@
     ];
     function route(a, b) {
         if (clearLine(a, b)) return [a, b];
+        const ra = spaceAt(a.x, a.z),
+            rb = spaceAt(b.x, b.z);
+        if (ra >= 0 && ra === rb) return routeWithinRoom(a, b, ra);
         const na = a.z < 0,
             nb = b.z < 0;
         if (na && !nb) return [...route(a, NORTH_GATE[0]), ...route(NORTH_GATE[1], b)];
         if (nb && !na) return [...route(a, NORTH_GATE[1]), ...route(NORTH_GATE[0], b)];
-        const ra = spaceAt(a.x, a.z),
-            rb = spaceAt(b.x, b.z);
         // The back garden is reached through whichever side garden is nearer.
         if (ra === 7 && rb === 7)
             return [a, { x: a.x, z: (NORTH_EDGE + THEATER.z0) / 2 }, { x: b.x, z: (NORTH_EDGE + THEATER.z0) / 2 }, b];
@@ -4810,6 +4932,10 @@
         if (!target) return Promise.resolve(false);
         const still = Math.hypot(target.x - pos.x, target.z - pos.z) < 0.02;
         const pts = opts.exact || opts.strafe || still ? [{ ...pos }, target] : route({ ...pos }, target);
+        if (!pts) {
+            showToast("이 위치까지 이동할 수 없어요");
+            return Promise.resolve(false);
+        }
         const curve = still
             ? null
             : new T.CatmullRomCurve3(
@@ -4861,6 +4987,26 @@
     function visitHall(i) {
         const v = VIEWS[i];
         return moveTo(v.x, v.z, viewYaw(v), 0);
+    }
+    function approachTheaterDoor() {
+        if (!theaterDoor) return;
+        const side = spaceAt(pos.x, pos.z) === 4 ? -1 : 1;
+        const target = nearestStand(theaterDoor.cx, theaterDoor.z + side * 1.7);
+        if (!target) {
+            showToast("문 앞으로 이동할 수 없어요");
+            return;
+        }
+        moveTo(target.x, target.z, yawTo(theaterDoor.cx - target.x, theaterDoor.z - target.z)).then((arrived) => {
+            if (arrived && mode === "tour") openTheaterDoor(4000);
+        });
+    }
+    function approachFrontDoor() {
+        const target = nearestStand(J.x, D - 1.3);
+        if (!target) {
+            showToast("출구 앞으로 이동할 수 없어요");
+            return;
+        }
+        moveTo(target.x, target.z, yawTo(J.x - target.x, D - target.z));
     }
     function approach(art, opts = {}) {
         if (filmArt && filmArt !== art) stopFilm();
@@ -5028,11 +5174,12 @@
             ...doorMeshes,
             ...santaMeshes,
             theaterScreen,
-            ...arts.flatMap((a) => [a.picture, a.frame]),
+            ...arts.flatMap((a) => [a.picture, a.frame, a.placard].filter(Boolean)),
         ];
         const hit = raycaster.intersectObjects(targets, false)[0];
         if (!hit) return null;
-        if (hit.object.userData.door && theaterDoor.open < 0.5) return { door: true };
+        if (hit.object.userData.door === "theater" && theaterDoor.open < 0.5) return { door: "theater" };
+        if (hit.object.userData.door === "exit") return { door: "exit" };
         if (hit.object.userData.rudolph) return { rudolph: hit.object.userData.rudolph };
         if (hit.object.userData.santa) return { santa: hit.object.userData.santa };
         if (hit.object.userData.theater) return { theater: true };
@@ -5093,6 +5240,16 @@
             canvas.style.cursor = cur("pointer");
             return wake();
         }
+        if (result?.door === "exit") {
+            tip.querySelector("strong").textContent = "Exit";
+            tip.querySelector("small").textContent = "눌러서 출구로 이동";
+            const r = tour.getBoundingClientRect();
+            tip.style.transform = `translate(${clientX - r.left + 16}px, ${clientY - r.top + 18}px)`;
+            tip.classList.add("is-on");
+            ring.visible = false;
+            canvas.style.cursor = cur("pointer");
+            return wake();
+        }
         if (result?.santa || result?.rudolph) {
             tip.querySelector("strong").textContent = result.rudolph ? "Rudolph" : "Santa Claus";
             tip.querySelector("small").textContent = result.rudolph ? "루돌프 · 눌러서 인사하기" : "눌러서 인사하기";
@@ -5103,9 +5260,9 @@
             canvas.style.cursor = cur("pointer");
             return wake();
         }
-        if (result?.door) {
+        if (result?.door === "theater") {
             tip.querySelector("strong").textContent = "Screening Room";
-            tip.querySelector("small").textContent = "눌러서 문 열기";
+            tip.querySelector("small").textContent = "눌러서 다가가 문 열기";
             const r = tour.getBoundingClientRect();
             tip.style.transform = `translate(${clientX - r.left + 16}px, ${clientY - r.top + 18}px)`;
             tip.classList.add("is-on");
@@ -5221,7 +5378,8 @@
             exitReading();
         }
         const result = pick(e.clientX, e.clientY);
-        if (result?.door) return openTheaterDoor();
+        if (result?.door === "theater") return approachTheaterDoor();
+        if (result?.door === "exit") return approachFrontDoor();
         if (result?.rudolph) {
             result.rudolph.pause = Math.max(result.rudolph.pause, 2.5);
             return showToast("Rudolph the Red-Nosed Reindeer!", 1800);
@@ -5466,11 +5624,31 @@
         if (document.fullscreenElement) document.exitFullscreen();
         else tour.requestFullscreen?.().catch(() => {});
     };
+    function mapPoint(e) {
+        const r = mapCanvas.getBoundingClientRect(),
+            { s, ox, oz } = mapFrame();
+        return {
+            x: ((e.clientX - r.left) * (mapCanvas.width / r.width) - ox) / s,
+            z: ((e.clientY - r.top) * (mapCanvas.height / r.height) - oz) / s,
+        };
+    }
+    mapCanvas.addEventListener("pointermove", (e) => {
+        const { x, z } = mapPoint(e),
+            region = spaceAt(x, z),
+            next = region >= 0 ? region : -1;
+        if (next === mapHover) return;
+        mapHover = next;
+        mapCanvas.style.cursor = cur(next >= 0 ? "pointer" : "grab");
+        drawMap();
+    });
+    mapCanvas.addEventListener("pointerleave", () => {
+        if (mapHover < 0) return;
+        mapHover = -1;
+        mapCanvas.style.cursor = cur("grab");
+        drawMap();
+    });
     mapCanvas.addEventListener("click", (e) => {
-        const r = mapCanvas.getBoundingClientRect();
-        const { s, ox, oz } = mapFrame();
-        const x = ((e.clientX - r.left) * (mapCanvas.width / r.width) - ox) / s;
-        const z = ((e.clientY - r.top) * (mapCanvas.height / r.height) - oz) / s;
+        const { x, z } = mapPoint(e);
         stopCinema();
         exitReading();
         const i = spaceAt(x, z);
@@ -5642,7 +5820,8 @@
     }
 
     /* ------------------------------------------------------------ minimap */
-    let mapLang = "ko";
+    let mapLang = "ko",
+        mapHover = -1;
     const langKey = tour.querySelector(".tour-map-lang");
     langKey.onclick = (e) => {
         e.stopPropagation();
@@ -5652,11 +5831,21 @@
         drawMap();
     };
     // Map size: three steps, remembered for this viewer.
-    const MAP_SIZES = [170, 205, 250];
-    let mapSize = 1;
+    const MAP_SIZES = [170, 190, 225, 270],
+        MAP_SIZE_KEY = "muse-map-size-v2";
+    let mapSize = 2;
     try {
-        const v = Number(localStorage.getItem("muse-map-size"));
-        if (v >= 0 && v < MAP_SIZES.length) mapSize = v;
+        const saved = localStorage.getItem(MAP_SIZE_KEY);
+        if (saved !== null) {
+            const v = Number(saved);
+            if (Number.isInteger(v) && v >= 0 && v < MAP_SIZES.length) mapSize = v;
+        } else {
+            const previous = localStorage.getItem("muse-map-size");
+            if (previous !== null) {
+                const v = Number(previous);
+                if (Number.isInteger(v) && v >= 0 && v < MAP_SIZES.length - 1) mapSize = v + 1;
+            }
+        }
     } catch {}
     const zoomKeys = [...tour.querySelectorAll(".tour-map-zoom")];
     function setMapSize(n, redraw = true) {
@@ -5666,7 +5855,7 @@
             (b) => (b.disabled = Number(b.dataset.step) > 0 ? mapSize === MAP_SIZES.length - 1 : mapSize === 0),
         );
         try {
-            localStorage.setItem("muse-map-size", String(mapSize));
+            localStorage.setItem(MAP_SIZE_KEY, String(mapSize));
         } catch {}
         if (redraw) drawMap();
     }
@@ -5681,9 +5870,14 @@
     function mapFrame() {
         const pad = 6 * (mapCanvas.width / 200),
             top = NORTH_EDGE,
-            span = D - top;
-        const s = Math.min((mapCanvas.width - pad * 2) / W, (mapCanvas.height - pad * 2) / span);
-        return { s, ox: (mapCanvas.width - W * s) / 2, oz: (mapCanvas.height - span * s) / 2 - top * s };
+            span = D - top,
+            availableHeight = mapCanvas.height - pad * 2;
+        const s = Math.min((mapCanvas.width - pad * 2) / W, availableHeight / span);
+        return {
+            s,
+            ox: (mapCanvas.width - W * s) / 2,
+            oz: pad + (availableHeight - span * s) / 2 - top * s,
+        };
     }
     function drawMap() {
         const g = mapPen,
@@ -5694,10 +5888,20 @@
         g.fillStyle = "rgba(236,230,218,.05)";
         g.fillRect(0, 0, W * s, D * s);
         const here = spaceAt(pos.x, pos.z);
-        g.fillStyle = here === 4 ? "rgba(196,163,116,.42)" : "rgba(236,230,218,.08)";
+        g.fillStyle =
+            here === 4
+                ? "rgba(196,163,116,.42)"
+                : mapHover === 4
+                  ? "rgba(196,163,116,.3)"
+                  : "rgba(236,230,218,.08)";
         g.fillRect(THEATER.x0 * s, THEATER.z0 * s, (THEATER.x1 - THEATER.x0) * s, (THEATER.z1 - THEATER.z0) * s);
         GARDENS.forEach((gd, k) => {
-            g.fillStyle = here === 5 + k ? "rgba(196,163,116,.42)" : "rgba(120,150,110,.28)";
+            g.fillStyle =
+                here === 5 + k
+                    ? "rgba(196,163,116,.42)"
+                    : mapHover === 5 + k
+                      ? "rgba(196,163,116,.38)"
+                      : "rgba(120,150,110,.28)";
             g.fillRect(gd.x0 * s, gd.z0 * s, (gd.x1 - gd.x0) * s, (gd.z1 - gd.z0) * s);
         });
         g.fillStyle = "rgba(236,230,218,.9)";
@@ -5706,7 +5910,13 @@
         ROOMS.forEach((r, i) => {
             const light = !isDark(galleryFinish(halls[i]));
             g.fillStyle =
-                i === here ? "rgba(196,163,116,.26)" : light ? "rgba(236,230,218,.14)" : "rgba(236,230,218,.07)";
+                i === here
+                    ? "rgba(196,163,116,.26)"
+                    : i === mapHover
+                      ? "rgba(196,163,116,.2)"
+                      : light
+                        ? "rgba(236,230,218,.14)"
+                        : "rgba(236,230,218,.07)";
             g.fillRect(r.x0 * s, r.z0 * s, (r.x1 - r.x0) * s, (r.z1 - r.z0) * s);
         });
         g.fillStyle = "rgba(236,230,218,.75)";
@@ -5724,7 +5934,8 @@
                 z0 = r.z0 * s,
                 w = (r.x1 - r.x0) * s,
                 d = (r.z1 - r.z0) * s;
-            const on = i === here;
+            const on = i === here,
+                over = i === mapHover;
             g.save();
             if (on) {
                 // the room you're in: a lit brass double line
@@ -5737,6 +5948,12 @@
                 g.strokeStyle = "rgba(240,207,148,.45)";
                 g.lineWidth = 0.8 * q;
                 g.strokeRect(x0 + 4.5 * q, z0 + 4.5 * q, w - 9 * q, d - 9 * q);
+            } else if (over) {
+                g.shadowColor = "rgba(240,200,130,.65)";
+                g.shadowBlur = 8 * q;
+                g.strokeStyle = "#e2c897";
+                g.lineWidth = 1.5 * q;
+                g.strokeRect(x0 + q, z0 + q, w - 2 * q, d - 2 * q);
             } else {
                 g.strokeStyle = "rgba(196,163,116,.32)";
                 g.lineWidth = 0.8 * q;
@@ -5763,11 +5980,11 @@
                 size -= 0.25 * q;
                 g.font = font(size);
             }
-            g.fillStyle = on ? "#ffe2a8" : "#f4efe6";
+            g.fillStyle = on ? "#ffe2a8" : over ? "#f1d8aa" : "#f4efe6";
             g.fillText(label, cx, cz - 3 * q);
             // a short brass rule beneath, like a museum label
             g.shadowBlur = 0;
-            g.fillStyle = on ? "#f0cf94" : "rgba(196,163,116,.85)";
+            g.fillStyle = on ? "#f0cf94" : over ? "#e2c897" : "rgba(196,163,116,.85)";
             g.fillRect(cx - 8 * q, cz + size / 2 + 2 * q, 16 * q, 0.9 * q);
             g.restore();
         });
@@ -5985,7 +6202,10 @@
             h.material.opacity = pulse * Math.min(1, (d - 1) / 1.5);
         }
         if (spotMarker) {
-            const d = Math.hypot(VIEW_SPOT.x - pos.x, VIEW_SPOT.z - pos.z);
+            const spot = theaterViewSpot(),
+                d = Math.hypot(spot.x - pos.x, spot.z - pos.z);
+            spotMarker.position.set(spot.x, 0.006, spot.z);
+            if (spotTag) spotTag.position.set(spot.x, 0.006, spot.z + 0.75);
             spotMarker.visible = d > 0.6;
             spotMarker.material.opacity = 0.65 + Math.sin(now / 500) * 0.3;
         }
@@ -6647,7 +6867,8 @@
     function descend(i, point = null) {
         if (!built || mode !== "overview") return Promise.resolve();
         startMusic();
-        const v = point || (i === 4 ? { ...VIEW_SPOT, look: [VIEW_SPOT.x, -13] } : i >= 0 ? VIEWS[i] : LOBBY);
+        const viewSpot = theaterViewSpot(),
+            v = point || (i === 4 ? { ...viewSpot, look: [viewSpot.x, -13] } : i >= 0 ? VIEWS[i] : LOBBY);
         opener = document.activeElement;
         const from = { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
         tour.hidden = false;
@@ -6663,7 +6884,7 @@
         pos.x = v.x;
         pos.z = v.z;
         yaw = viewYaw(v);
-        pitch = i === 4 ? SPOT_PITCH : 0;
+        pitch = i === 4 ? viewSpot.pitch : 0;
         fov = innerWidth < 650 ? 78 : 70;
         settle(false);
         aim = null;
@@ -6747,6 +6968,7 @@
                 applyCut(1);
                 lastInput = performance.now();
                 canvas.focus({ preventScroll: true });
+                showControlsHint();
                 done.resolve?.();
             } else {
                 finishClose();
@@ -6911,7 +7133,15 @@
         }
         applyCut(1);
         const i = hall === "theater" ? 4 : hallIndex(hall);
-        const v = i === 4 ? SEAT_VIEW : i >= 0 ? VIEWS[i] : LOBBY;
+        const viewSpot = theaterViewSpot(),
+            v =
+                i === 4 && innerWidth <= 760
+                    ? { ...viewSpot, look: [viewSpot.x, THEATER.z0] }
+                    : i === 4
+                      ? SEAT_VIEW
+                      : i >= 0
+                        ? VIEWS[i]
+                        : LOBBY;
         pos.x = v.x;
         pos.z = v.z;
         yaw = viewYaw(v);
@@ -6925,6 +7155,7 @@
         resize();
         canvas.focus({ preventScroll: true });
         wake();
+        showControlsHint();
         if (i < 0) setTimeout(() => showToast("바닥에 각 전시관 이름이 안내되어 있어요"), 500);
     }
     function closeTour() {

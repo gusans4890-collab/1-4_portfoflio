@@ -5183,7 +5183,7 @@
         if (hit.object.userData.rudolph) return { rudolph: hit.object.userData.rudolph };
         if (hit.object.userData.santa) return { santa: hit.object.userData.santa };
         if (hit.object.userData.theater) return { theater: true };
-        if (hit.object.userData.bench) return { bench: true };
+        if (hit.object.userData.bench) return { bench: true, room: roomAt(hit.point.x, hit.point.z) };
         if (hit.object.userData.art) return { art: hit.object.userData.art };
         if (floors.includes(hit.object)) return { floor: hit.point };
         return null;
@@ -5390,8 +5390,9 @@
         }
         if (result?.theater) return toggleTheaterSound();
         if (result?.bench) {
+            const room = result.room;
             setTimeout(() => {
-                if (mode === "tour" && !cinema) startCinema();
+                if (mode === "tour" && !cinema) startCinema(room >= 0 && room < halls.length ? room : null);
             }, 900);
             return;
         }
@@ -5702,8 +5703,9 @@
         // The Motion Hall is walked clockwise: from the far end of the south wall back up the west wall.
         return h === halls[2] ? list.reverse() : list;
     };
-    async function startCinema() {
+    async function startCinema(onlyRoom = null) {
         if (reduceMotion.matches || !built) return;
+        const roomOnly = Number.isInteger(onlyRoom) && onlyRoom >= 0 && onlyRoom < halls.length ? onlyRoom : null;
         exitReading();
         const token = (cinema = performance.now());
         tour.classList.add("is-cinema");
@@ -5722,7 +5724,7 @@
         );
         await hold(3600, token);
         if (cinema !== token) return;
-        let step = Math.max(0, ORDER.indexOf(roomAt(pos.x, pos.z)));
+        let step = roomOnly === null ? Math.max(0, ORDER.indexOf(roomAt(pos.x, pos.z))) : ORDER.indexOf(roomOnly);
         let i = ORDER[step];
         while (cinema === token) {
             const h = halls[i];
@@ -5739,10 +5741,8 @@
                 const sameWall = prev && prev.normal[0] === art.normal[0] && prev.normal[1] === art.normal[1];
                 // The shorts room moves a little briskly: twelve works, each short.
                 const brisk = h === halls[3] ? 1.3 : 1;
-                // Shorts room, crossing to the opposite row, and the Motion Hall after the team
-                // project: turn to the right on the spot first, then walk over.
-                const turnRight =
-                    prev && !sameWall && (h === halls[3] || (h === halls[2] && prev.s.work.slug === "team"));
+                // In the shorts room, turn on the spot before crossing to the opposite row.
+                const turnRight = prev && !sameWall && h === halls[3];
                 if (turnRight) {
                     await moveTo(pos.x, pos.z, yawTo(art.x - pos.x, art.z - pos.z), 0, null, {
                         exact: true,
@@ -5784,6 +5784,10 @@
                 await hold(3600, token);
             }
             title(h.en, "", "");
+            if (roomOnly !== null) {
+                stopCinema();
+                return;
+            }
             step++;
             i = ORDER[step];
             if (step === ORDER.length) {

@@ -4581,7 +4581,7 @@
         if (!theaterDoor || theaterDoor.open >= 0.55) return false;
         const d = Math.hypot(x1 - x0, z1 - z0);
         if (d < 1e-4) return false;
-        const lookAhead = 6;
+        const lookAhead = 15;
         const ex = x1 + ((x1 - x0) / d) * lookAhead,
             ez = z1 + ((z1 - z0) / d) * lookAhead;
         const n = Math.max(1, Math.ceil(Math.hypot(ex - x0, ez - z0) / 0.05));
@@ -6102,7 +6102,7 @@
             if (g.curve) {
                 // Trigger doors early while keeping the walk continuous.
                 const p = g.curve.getPointAt(k);
-                if (doorAhead(pos.x, pos.z, p.x, p.z)) openTheaterDoor(1500);
+                if (doorAhead(pos.x, pos.z, p.x, p.z)) openTheaterDoor(5000);
                 if (pathClear(pos.x, pos.z, p.x, p.z)) ((pos.x = p.x), (pos.z = p.z));
                 else if (pathClear(pos.x, pos.z, p.x, pos.z)) pos.x = p.x;
                 else if (pathClear(pos.x, pos.z, pos.x, p.z)) pos.z = p.z;

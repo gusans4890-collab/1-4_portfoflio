@@ -6128,8 +6128,9 @@
                 if (g.y1 === undefined) {
                     if (g.turn === "right") {
                         const clockwise = (((g.from.yaw - toYaw) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                        // Opposite walls are a 180° tie; favor the requested right turn.
                         g.y1 =
-                            clockwise <= Math.PI
+                            clockwise <= Math.PI + 0.05
                                 ? g.from.yaw - clockwise
                                 : g.from.yaw + (Math.PI * 2 - clockwise);
                     } else g.y1 = turnTo(g.from.yaw, toYaw);

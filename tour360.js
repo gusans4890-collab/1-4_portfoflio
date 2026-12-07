@@ -4571,14 +4571,13 @@
         Math.abs(z - theaterDoor.z) < pad;
     // Gliding: walls and closed doors stop the body (furniture is routed around instead).
     const wallAt = (x, z) => doorShut(x, z, RADIUS * 0.6) || walls2D.some((r) => near(r, x, z, RADIUS * 0.6));
-    // Whether the screening-room doors, still closed, stand between here and there
-    // (looking a little further ahead, so the walk eases to a stop short of the glass).
+    // Detect the closed door ahead early enough for it to open before arrival.
     function doorAhead(x0, z0, x1, z1) {
         if (!theaterDoor || theaterDoor.open >= 0.55) return false;
         const d = Math.hypot(x1 - x0, z1 - z0);
         if (d < 1e-4) return false;
-        const ex = x1 + ((x1 - x0) / d) * 0.25,
-            ez = z1 + ((z1 - z0) / d) * 0.25;
+        const ex = x1 + ((x1 - x0) / d) * 1.1,
+            ez = z1 + ((z1 - z0) / d) * 1.1;
         const n = Math.max(1, Math.ceil(Math.hypot(ex - x0, ez - z0) / 0.05));
         for (let i = 1; i <= n; i++) {
             const x = x0 + ((ex - x0) * i) / n,

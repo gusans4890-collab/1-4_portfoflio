@@ -621,6 +621,15 @@ html.tour-open .museum-lock {
         padding: 0 12px;
         font-size: 11px;
     }
+    .tour-auto[aria-pressed="true"] {
+        width: 36px;
+        min-width: 36px;
+        padding: 0;
+        justify-content: center;
+    }
+    .tour-auto[aria-pressed="true"] .tour-auto-label {
+        display: none;
+    }
 }
 /* The menu and "전시실" keys are only shown on phones. */
 .tour-more,

@@ -175,7 +175,10 @@
                 </div>
                 <button class="tour-film-full" type="button" hidden>⛶ 영화 전체화면</button>
                 <button class="tour-jump" type="button" aria-label="점프">점프</button>
-                <button class="tour-auto" type="button" aria-pressed="false">▶ 자동 관람</button>
+                <button class="tour-auto" type="button" aria-pressed="false" aria-label="자동 관람 시작">
+                    <span class="tour-auto-icon" aria-hidden="true">▶</span>
+                    <span class="tour-auto-label">자동 관람</span>
+                </button>
                 <button class="tour-more" type="button" aria-expanded="false" aria-label="버튼 더 보기"><span aria-hidden="true"></span></button>
             </div>
         </div>
@@ -189,7 +192,9 @@
         mapPen = mapCanvas.getContext("2d");
     const loading = tour.querySelector(".tour-loading");
     const controlsHint = tour.querySelector(".tour-controls-hint");
-    const autoButton = tour.querySelector(".tour-auto");
+    const autoButton = tour.querySelector(".tour-auto"),
+        autoButtonIcon = autoButton.querySelector(".tour-auto-icon"),
+        autoButtonLabel = autoButton.querySelector(".tour-auto-label");
     const roomNav = tour.querySelector(".tour-rooms");
     const site = tour.querySelector(".tour-site"),
         siteFrame = site.querySelector("iframe");
@@ -5701,7 +5706,9 @@
         const token = (cinema = performance.now());
         tour.classList.add("is-cinema");
         autoButton.setAttribute("aria-pressed", "true");
-        autoButton.textContent = "■ 관람 멈추기";
+        autoButton.setAttribute("aria-label", "자동 관람 멈추기");
+        autoButtonIcon.textContent = "■";
+        autoButtonLabel.textContent = "관람 멈추기";
         ring.visible = false;
         tip.classList.remove("is-on");
         // A welcome in the subtitle bar in place of the floor-sign notice, before the walk.
@@ -5811,7 +5818,9 @@
         tour.classList.remove("is-cinema");
         title("", "");
         autoButton.setAttribute("aria-pressed", "false");
-        autoButton.textContent = "▶ 자동 관람";
+        autoButton.setAttribute("aria-label", "자동 관람 시작");
+        autoButtonIcon.textContent = "▶";
+        autoButtonLabel.textContent = "자동 관람";
     }
 
     /* ------------------------------------------------------------ minimap */

@@ -4931,7 +4931,10 @@
         const target = opts.exact ? { x, z } : nearestStand(x, z);
         if (!target) return Promise.resolve(false);
         const still = Math.hypot(target.x - pos.x, target.z - pos.z) < 0.02;
-        const pts = opts.exact || opts.strafe || still ? [{ ...pos }, target] : route({ ...pos }, target);
+        const pts =
+            opts.exact || (opts.strafe && !opts.followRoute) || still
+                ? [{ ...pos }, target]
+                : route({ ...pos }, target);
         if (!pts) {
             showToast("이 위치까지 이동할 수 없어요");
             return Promise.resolve(false);
@@ -5741,8 +5744,8 @@
                 const sameWall = prev && prev.normal[0] === art.normal[0] && prev.normal[1] === art.normal[1];
                 // The shorts room moves a little briskly: twelve works, each short.
                 const brisk = h === halls[3] ? 1.3 : 1;
-                // In the shorts room, turn on the spot before crossing to the opposite row.
-                const turnRight = prev && !sameWall && h === halls[3];
+                // Turn on the spot before crossing to a different wall.
+                const turnRight = prev && !sameWall;
                 if (turnRight) {
                     await moveTo(pos.x, pos.z, yawTo(art.x - pos.x, art.z - pos.z), 0, null, {
                         exact: true,
@@ -5756,7 +5759,7 @@
                     art,
                     sameWall
                         ? { strafe: true, speed: 1.75 * brisk, withPlacard: true }
-                        : { speed: 2.1 * brisk, withPlacard: true },
+                        : { strafe: true, followRoute: true, speed: 2.1 * brisk, withPlacard: true },
                 );
                 prev = art;
                 if (cinema !== token) break;

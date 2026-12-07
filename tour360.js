@@ -5744,29 +5744,20 @@
                 const sameWall = prev && prev.normal[0] === art.normal[0] && prev.normal[1] === art.normal[1];
                 // The shorts room moves a little briskly: twelve works, each short.
                 const brisk = h === halls[3] ? 1.3 : 1;
-                // Turn on the spot before crossing to a different wall.
+                // Turn right as the walk approaches a work on a different wall.
                 const turnRight = prev && !sameWall;
-                if (turnRight) {
-                    await moveTo(pos.x, pos.z, yawTo(art.x - pos.x, art.z - pos.z), 0, null, {
-                        exact: true,
-                        strafe: true,
-                        turn: "right",
-                        duration: 1700,
-                    });
-                    if (cinema !== token) break;
-                }
-                await approach(
-                    art,
-                    sameWall
-                        ? { strafe: true, speed: 1.75 * brisk, withPlacard: true }
-                        : {
-                              strafe: true,
-                              followRoute: true,
-                              turn: "right",
-                              speed: 2.1 * brisk,
-                              withPlacard: true,
-                          },
-                );
+                const approachOptions = sameWall
+                    ? { strafe: true, speed: 1.75 * brisk, withPlacard: true }
+                    : turnRight
+                      ? {
+                            strafe: true,
+                            followRoute: true,
+                            turn: "right",
+                            speed: 2.1 * brisk,
+                            withPlacard: true,
+                        }
+                      : { speed: 2.1 * brisk, withPlacard: true };
+                await approach(art, approachOptions);
                 prev = art;
                 if (cinema !== token) break;
                 // Let the gaze settle square to the work before the push-in begins.

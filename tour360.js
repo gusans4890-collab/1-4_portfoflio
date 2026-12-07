@@ -4581,8 +4581,9 @@
         if (!theaterDoor || theaterDoor.open >= 0.55) return false;
         const d = Math.hypot(x1 - x0, z1 - z0);
         if (d < 1e-4) return false;
-        const ex = x1 + ((x1 - x0) / d) * 4.5,
-            ez = z1 + ((z1 - z0) / d) * 4.5;
+        const lookAhead = 6;
+        const ex = x1 + ((x1 - x0) / d) * lookAhead,
+            ez = z1 + ((z1 - z0) / d) * lookAhead;
         const n = Math.max(1, Math.ceil(Math.hypot(ex - x0, ez - z0) / 0.05));
         for (let i = 1; i <= n; i++) {
             const x = x0 + ((ex - x0) * i) / n,
@@ -6099,13 +6100,10 @@
             const t = Math.min(1, (now - g.start) / g.duration),
                 k = g.linear ? t : ease(t);
             if (g.curve) {
-                // Never through a wall or a closed door: slide along it, or wait.
+                // Trigger doors early while keeping the walk continuous.
                 const p = g.curve.getPointAt(k);
-                if (doorAhead(pos.x, pos.z, p.x, p.z)) {
-                    // Closed doors ahead: hold the walk's clock until they part, then carry on.
-                    g.start += dt * 1000;
-                    openTheaterDoor(1500);
-                } else if (pathClear(pos.x, pos.z, p.x, p.z)) ((pos.x = p.x), (pos.z = p.z));
+                if (doorAhead(pos.x, pos.z, p.x, p.z)) openTheaterDoor(1500);
+                if (pathClear(pos.x, pos.z, p.x, p.z)) ((pos.x = p.x), (pos.z = p.z));
                 else if (pathClear(pos.x, pos.z, p.x, pos.z)) pos.x = p.x;
                 else if (pathClear(pos.x, pos.z, pos.x, p.z)) pos.z = p.z;
             }

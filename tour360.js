@@ -4581,8 +4581,8 @@
         if (!theaterDoor || theaterDoor.open >= 0.55) return false;
         const d = Math.hypot(x1 - x0, z1 - z0);
         if (d < 1e-4) return false;
-        const ex = x1 + ((x1 - x0) / d) * 1.1,
-            ez = z1 + ((z1 - z0) / d) * 1.1;
+        const ex = x1 + ((x1 - x0) / d) * 2.5,
+            ez = z1 + ((z1 - z0) / d) * 2.5;
         const n = Math.max(1, Math.ceil(Math.hypot(ex - x0, ez - z0) / 0.05));
         for (let i = 1; i <= n; i++) {
             const x = x0 + ((ex - x0) * i) / n,

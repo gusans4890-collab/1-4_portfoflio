@@ -5759,7 +5759,13 @@
                     art,
                     sameWall
                         ? { strafe: true, speed: 1.75 * brisk, withPlacard: true }
-                        : { strafe: true, followRoute: true, speed: 2.1 * brisk, withPlacard: true },
+                        : {
+                              strafe: true,
+                              followRoute: true,
+                              turn: "right",
+                              speed: 2.1 * brisk,
+                              withPlacard: true,
+                          },
                 );
                 prev = art;
                 if (cinema !== token) break;
@@ -6128,12 +6134,15 @@
             if (g.strafe || g.linear) {
                 // Sideways glides and push-ins: the gaze is tied to progress, square at arrival.
                 // the way round is chosen once, so it can't flip as the camera moves
-                if (g.y1 === undefined)
-                    g.y1 =
-                        g.turn === "right"
-                            ? // clockwise from above: yaw only decreases
-                              g.from.yaw - ((((g.from.yaw - toYaw) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2))
-                            : turnTo(g.from.yaw, toYaw);
+                if (g.y1 === undefined) {
+                    if (g.turn === "right") {
+                        const clockwise = (((g.from.yaw - toYaw) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                        g.y1 =
+                            clockwise <= Math.PI
+                                ? g.from.yaw - clockwise
+                                : g.from.yaw + (Math.PI * 2 - clockwise);
+                    } else g.y1 = turnTo(g.from.yaw, toYaw);
+                }
                 const y1 = g.y1;
                 yaw = g.from.yaw + (y1 - g.from.yaw) * k;
                 pitch = g.from.pitch + (toPitch - g.from.pitch) * k;

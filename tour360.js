@@ -4955,17 +4955,6 @@
             : opts.duration
               ? opts.duration / rate
               : Math.max(520 / rate, (length / speed) * 1000 + 420 / rate);
-        // A walk that passes the screening-room doors opens them on the way.
-        if (
-            theaterDoor &&
-            pts.some(
-                (p, i) =>
-                    i > 0 &&
-                    (p.z - theaterDoor.z) * (pts[i - 1].z - theaterDoor.z) <= 0 &&
-                    Math.abs((p.x + pts[i - 1].x) / 2 - theaterDoor.cx) < 3,
-            )
-        )
-            openTheaterDoor(duration + 1500);
         settle(false);
         aim = null;
         return new Promise((resolve) => {
